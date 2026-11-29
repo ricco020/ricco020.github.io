@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Photo library size planner: how much cloud storage will your photos need?</title>
+<meta name="description" content="Enter photos per year, file size, RAW or JPEG and video minutes. Get your library size today and in 5 and 10 years, and the storage tier that covers it. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/photo-library-planner/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  label { display:block; margin-top:1rem; font-weight:600; }
+  input, select { font: inherit; padding:.4rem; width:100%; max-width:22rem; box-sizing:border-box; }
+  table { border-collapse: collapse; margin-top:1rem; }
+  td, th { border:1px solid #999; padding:.4rem .8rem; text-align:left; }
+  #out { margin-top:1.5rem; }
+  .note { font-size:.9rem; color:#666; }
+</style>
+</head>
+<body>
+<h1>Photo library size planner</h1>
+<p>Before comparing clouds, know how many gigabytes you really have to store. Fill in what you shoot, the page adds it up for today, 5 years and 10 years. Nothing is sent anywhere.</p>
+
+<label>Photos already stored (count) <input id="have" type="number" min="0" value="20000"></label>
+<label>New photos per year <input id="yr" type="number" min="0" value="4000"></label>
+<label>Average size per photo
+  <select id="fmt">
+    <option value="3">Phone JPEG/HEIC, about 3 MB</option>
+    <option value="6">Phone 48 MP HEIC/JPEG, about 6 MB</option>
+    <option value="9">Mirrorless JPEG, about 9 MB</option>
+    <option value="28">Mirrorless RAW, about 28 MB</option>
+    <option value="55">High-resolution RAW (45 MP), about 55 MB</option>
+  </select></label>
+<label>Video minutes per year (1080p, about 130 MB per minute) <input id="vid" type="number" min="0" value="120"></label>
+<label>Extra versions kept (edited exports, sidecar files), % on top <input id="extra" type="number" min="0" value="15"></label>
+
+<div id="out"></div>
+
+<p class="note">Sizes are typical averages and vary with camera and scene, replace them with the figures from your own folder (right-click, properties). 1 TB is counted as 1000 GB, the way providers sell plans.</p>
+
+<h2>Next step</h2>
+<p>Once you know your size, compare private options on zero-knowledge encryption, EXIF handling, jurisdiction and lifetime price: <a href="https://www.priviy.com/en/blog/best-cloud-storage-for-photos">best cloud storage for photos, 5 private clouds compared</a>. Already on Google Photos and running out of room? <a href="https://www.priviy.com/en/blog/google-photos-storage-full">What to do when Google Photos storage is full</a>.</p>
+<p><a href="https://ricco020.github.io/">All tools</a></p>
+
+<script>
+function fmt(gb){ return gb>=1000 ? (gb/1000).toFixed(2)+" TB" : Math.round(gb)+" GB"; }
+function tier(gb){ var t=[100,200,500,1000,2000,5000,10000]; for(var i=0;i<t.length;i++) if(gb<=t[i]*0.85) return fmt(t[i]); return "more than 10 TB"; }
+function calc(){
+  var have=+document.getElementById('have').value||0, yr=+document.getElementById('yr').value||0,
+      mb=+document.getElementById('fmt').value, vid=+document.getElementById('vid').value||0,
+      ex=1+(+document.getElementById('extra').value||0)/100;
+  var now=have*mb/1000*ex;
+  var perYear=(yr*mb/1000+vid*130/1000)*ex;
+  var rows=[["Today",now],["In 5 years",now+5*perYear],["In 10 years",now+10*perYear]];
+  var h="<p>Growth: about <b>"+fmt(perYear)+"</b> per year.</p><table><tr><th>When</th><th>Library size</th><th>Smallest plan with 15% headroom</th></tr>";
+  rows.forEach(function(r){ h+="<tr><td>"+r[0]+"</td><td>"+fmt(r[1])+"</td><td>"+tier(r[1])+"</td></tr>"; });
+  document.getElementById('out').innerHTML=h+"</table>";
+}
+document.querySelectorAll('input,select').forEach(function(e){e.addEventListener('input',calc)});
+calc();
+</script>
+</body>
+</html>
