@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vue / Nuxt deploy recipe: static or Node server, with systemd and Caddy config</title>
+<meta name="description" content="Paste your package.json. It detects Vue (Vite) or Nuxt, says whether the app can ship as static files or needs a Node process, and prints the build command, the systemd unit and the Caddy block for a VPS. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/vue-nuxt-deploy-recipe/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea, input { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 13rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  fieldset { border: 1px solid #999; border-radius: 6px; margin-top: 1rem; }
+  label { display: block; margin: .3rem 0; }
+  input[type=text] { padding: .3rem; border: 1px solid #999; border-radius: 4px; width: 16rem; max-width: 100%; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  pre { background: #eee; padding: .6rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Vue / Nuxt deploy recipe</h1>
+<p>Before choosing a host, settle one question: does your app ship as plain files, or does it need a Node process running all the time? The answer decides between a static host and a VPS or managed Node platform. Paste your <code>package.json</code>, tick what the app does, and this page prints the commands and config for a Linux VPS. Nothing leaves your browser.</p>
+
+<label for="pkg"><strong>package.json</strong></label>
+<textarea id="pkg" spellcheck="false" placeholder='{
+  "scripts": { "build": "nuxt build", "generate": "nuxt generate" },
+  "dependencies": { "nuxt": "^3.13.0", "vue": "^3.5.0" }
+}'></textarea>
+
+<fieldset>
+  <legend>What the app does</legend>
+  <label><input type="checkbox" id="ssr" /> Pages must be rendered per request (logged-in content, prices or stock read at request time)</label>
+  <label><input type="checkbox" id="api" /> It has server routes (<code>server/api</code>), form handlers or webhooks</label>
+  <label><input type="checkbox" id="ws" /> It keeps WebSocket or SSE connections open</label>
+  <label><input type="checkbox" id="hist" checked /> Vue Router in history mode (URLs without <code>#</code>)</label>
+  <label>Domain <input type="text" id="dom" value="app.example.com" /></label>
+  <label>App folder on the server <input type="text" id="dir" value="/srv/myapp" /></label>
+</fieldset>
+<button id="go">Build my recipe</button>
+<div id="out"></div>
+
+<h2>What the recipe relies on</h2>
+<ul>
+  <li><code>nuxt build</code> (Nuxt 3 and later) writes a self-contained server to <code>.output/</code>, started with <code>node .output/server/index.mjs</code>. It listens on <code>PORT</code> (or <code>NITRO_PORT</code>), default 3000.</li>
+  <li><code>nuxt generate</code> prerenders every route to <code>.output/public/</code>: plain files, no Node at runtime, but server routes stop working.</li>
+  <li>A Vite build of a Vue app (<code>vite build</code>) writes static files to <code>dist/</code>. In history mode the web server must answer unknown paths with <code>index.html</code>, otherwise a reload on <code>/about</code> returns 404.</li>
+  <li>Long-lived WebSocket or SSE connections rule out most serverless free tiers: a Node process on a VPS or a container host is the simple path.</li>
+</ul>
+<p>To compare hosts once you know which kind you need (static, managed Node, or VPS with root access), see the companion guide <a href="https://vuetelemetry.com/articles/best-hosting-vue-nuxt-app">the best hosting for a Vue or Nuxt app</a>, and the <a href="https://vuetelemetry.com/vue-nuxt-hosting-picker">Vue and Nuxt hosting picker</a>.</p>
+
+<footer>
+  <p>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. MIT licensed, single HTML file, no tracking. Last updated 2026-11-30.</p>
+</footer>
+
+<script>
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function block(t,c){return '<h3>'+t+'</h3><pre>'+esc(c)+'</pre>';}
+document.getElementById('go').onclick=function(){
+  var out=document.getElementById('out'), raw=document.getElementById('pkg').value.trim(), p;
+  try{p=JSON.parse(raw);}catch(e){out.innerHTML='<div class="verdict warn">This is not valid JSON. Paste the whole package.json file, braces included.</div>';return;}
+  var deps=Object.assign({},p.dependencies||{},p.devDependencies||{}), sc=p.scripts||{};
+  var dom=document.getElementById('dom').value.trim()||'app.example.com';
+  var dir=(document.getElementById('dir').value.trim()||'/srv/myapp').replace(/\/$/,'');
+  var ssr=document.getElementById('ssr').checked, api=document.getElementById('api').checked, ws=document.getElementById('ws').checked, hist=document.getElementById('hist').checked;
+  var nuxt=deps.nuxt||deps['nuxt3']||deps['nuxt-edge'], vue=deps.vue, vite=deps.vite;
+  var h='';
+  if(nuxt){
+    var major=(String(nuxt).match(/\d+/)||['0'])[0];
+    if(major==='2'){
+      h+='<div class="verdict warn">Nuxt '+esc(String(nuxt))+' detected: Nuxt 2 reached end of life on 30 June 2024. The recipe below targets the Nuxt 3+ output (<code>.output/</code>). On Nuxt 2, <code>nuxt start</code> serves the build instead.</div>';
+    }
+    if(!ssr&&!api&&!ws){
+      h+='<div class="verdict"><strong>Static is enough.</strong> Nuxt '+esc(String(nuxt))+' detected and nothing needs a server at request time: run <code>nuxt generate</code> and upload <code>.output/public/</code> to any static host or a VPS behind Caddy. No Node process to keep alive.</div>';
+      h+=block('Build','npm ci\nnpx nuxt generate\nrsync -a --delete .output/public/ '+dir+'/public/');
+      h+=block('Caddyfile',dom+' {\n\troot * '+dir+'/public\n\tencode zstd gzip\n\ttry_files {path} {path}/ /404.html\n\tfile_server\n}');
+    }else{
+      var why=[];if(ssr)why.push('per-request rendering');if(api)why.push('server routes');if(ws)why.push('open WebSocket/SSE connections');
+      h+='<div class="verdict"><strong>You need a Node process.</strong> Nuxt '+esc(String(nuxt))+' with '+why.join(', ')+'. Build with <code>nuxt build</code> and run <code>.output/server/index.mjs</code> under systemd, Caddy in front for HTTPS.'+(ws?' Open connections are the reason to prefer a VPS or container host over serverless functions.':'')+'</div>';
+      h+=block('Build on the server (or in CI, then copy .output/)','cd '+dir+'\nnpm ci\nnpx nuxt build\n# test it once by hand:\nPORT=3000 node .output/server/index.mjs');
+      h+=block('/etc/systemd/system/myapp.service','[Unit]\nDescription=Nuxt app '+dom+'\nAfter=network.target\n\n[Service]\nWorkingDirectory='+dir+'\nEnvironment=NODE_ENV=production\nEnvironment=PORT=3000\nEnvironment=HOST=127.0.0.1\nExecStart=/usr/bin/node .output/server/index.mjs\nRestart=always\nUser=www-data\n\n[Install]\nWantedBy=multi-user.target');
+      h+=block('Enable it','sudo systemctl daemon-reload\nsudo systemctl enable --now myapp\njournalctl -u myapp -f');
+      h+=block('Caddyfile (HTTPS certificate is automatic)',dom+' {\n\tencode zstd gzip\n\treverse_proxy 127.0.0.1:3000\n}');
+    }
+  }else if(vue){
+    var b=sc.build||'';
+    if(api||ws||ssr){
+      h+='<div class="verdict warn">Plain Vue '+esc(String(vue))+' detected (no Nuxt). A Vue + Vite build produces static files only: per-request rendering, server routes and WebSockets live in a separate backend (Express, Fastify...) that you run with its own systemd unit. The front end below stays static.</div>';
+    }else{
+      h+='<div class="verdict"><strong>Static is enough.</strong> Vue '+esc(String(vue))+(vite?' with Vite':'')+' detected: <code>'+esc(b||'vite build')+'</code> outputs plain files. Any static host works, or a VPS behind Caddy.</div>';
+    }
+    h+=block('Build','npm ci\nnpm run build\nrsync -a --delete dist/ '+dir+'/dist/');
+    h+=block('Caddyfile',dom+' {\n\troot * '+dir+'/dist\n\tencode zstd gzip\n'+(hist?'\t# history mode: send unknown paths to the SPA\n\ttry_files {path} /index.html\n':'')+'\tfile_server\n}');
+    if(!hist) h+='<p>Hash mode (<code>/#/about</code>): no fallback rule needed.</p>';
+  }else{
+    out.innerHTML='<div class="verdict warn">Neither <code>nuxt</code> nor <code>vue</code> found in dependencies or devDependencies. Paste the package.json at the root of the front-end project.</div>';return;
+  }
+  h+='<p>Next step: pick the host type that matches the verdict above, with the comparison in <a href="https://vuetelemetry.com/articles/best-hosting-vue-nuxt-app">the best hosting for a Vue or Nuxt app</a>.</p>';
+  out.innerHTML=h;
+};
+</script>
+</body>
+</html>
