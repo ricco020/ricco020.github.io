@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spam email header reader: unsubscribe or report?</title>
+<meta name="description" content="Paste the raw headers of an unwanted email. It reads SPF, DKIM and DMARC results, List-Unsubscribe and one-click unsubscribe, Reply-To and the address it was sent to, then says whether unsubscribing is safe or the message should be reported. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/spam-header-reader/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 16rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; word-break: break-word; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  .bad { border-left-color: #c22; background: rgba(200,30,30,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Spam email header reader</h1>
+<p>The two usual answers to unwanted email, "unsubscribe" and "mark as spam", are right for different senders. Unsubscribing from a real company that follows the rules works. Clicking unsubscribe in a scam confirms your address is live. The headers of the message tell the two apart. Paste them below (Gmail: the three dots, <em>Show original</em>. Outlook: <em>View message source</em>. Apple Mail: <em>View, Message, All Headers</em>). Nothing leaves your browser.</p>
+
+<label for="h"><strong>Raw headers</strong></label>
+<textarea id="h" spellcheck="false" placeholder="Delivered-To: you+shop@example.com
+Return-Path: &lt;bounce@mail.store.example&gt;
+Authentication-Results: mx.google.com; spf=pass ... dkim=pass ... dmarc=pass ...
+From: Store &lt;news@store.example&gt;
+List-Unsubscribe: &lt;https://store.example/u/123&gt;, &lt;mailto:unsub@store.example&gt;
+List-Unsubscribe-Post: List-Unsubscribe=One-Click"></textarea>
+<button id="go" type="button">Read headers</button>
+<div id="out"></div>
+
+<h2>What it reads, and why</h2>
+<table>
+<tr><th>Header</th><th>What it tells you</th></tr>
+<tr><td>Authentication-Results</td><td>Written by your own mail provider. <code>spf</code>, <code>dkim</code> and <code>dmarc</code> say whether the message really came from the domain it claims. A <code>dmarc=pass</code> means the From domain is genuine. A fail on a well-known brand is a strong phishing sign.</td></tr>
+<tr><td>From and Return-Path</td><td>The visible sender and the address bounces go to. Different domains are normal for newsletters sent through a mailing service; it matters when authentication also fails.</td></tr>
+<tr><td>Reply-To</td><td>Where your reply would go. A Reply-To on a free webmail domain behind a corporate From is a classic scam pattern.</td></tr>
+<tr><td>List-Unsubscribe</td><td>The official unsubscribe address, read by your mail app's own "Unsubscribe" button. Its presence on an authenticated message means unsubscribing is the clean option.</td></tr>
+<tr><td>List-Unsubscribe-Post</td><td>One-click unsubscribe (RFC 8058). Gmail and Yahoo have required it from bulk senders since February 2024, so its absence on a large marketing sender is itself a signal.</td></tr>
+<tr><td>Delivered-To / To</td><td>The address that received it. If you used a plus tag (<code>you+shop@</code>) or an alias for each site, this names the site that leaked or sold your address.</td></tr>
+</table>
+
+<p>The full order of steps (report instead of delete, unsubscribe only from senders you recognise, block remote images, and one alias per signup so a leak can be switched off) is in <a href="https://wethepurple.org/articles/how-to-stop-spam-emails">how to stop spam emails: 5 steps that actually work</a>. If the spam comes from your address being sold, the guide on <a href="https://wethepurple.org/articles/how-to-delete-yourself-from-the-internet">removing yourself from data brokers</a> covers the source.</p>
+
+<footer>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. Client-side only, no tracking. Header semantics from RFC 8601 (Authentication-Results), RFC 2369 and RFC 8058 (List-Unsubscribe).</footer>
+
+<script>
+function unfold(t){ return t.replace(/\r/g,'').replace(/\n[ \t]+/g,' '); }
+function all(t,name){ var re=new RegExp('^'+name+':\\s*(.*)$','gim'), m, r=[]; while((m=re.exec(t))) r.push(m[1].trim()); return r; }
+function dom(s){ if(!s) return ''; var m=s.match(/@([A-Za-z0-9.-]+)/); return m?m[1].toLowerCase():''; }
+function base(d){ var p=d.split('.'); return p.length>2 && p[p.length-2].length<=3 && p[p.length-1].length===2 ? p.slice(-3).join('.') : p.slice(-2).join('.'); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+var FREE=['gmail.com','yahoo.com','outlook.com','hotmail.com','aol.com','gmx.com','mail.ru','yandex.ru','proton.me','icloud.com','live.com'];
+document.getElementById('go').onclick=function(){
+  var t=unfold(document.getElementById('h').value), o=document.getElementById('out');
+  if(!/^[A-Za-z-]+:/m.test(t)){ o.innerHTML='<div class="verdict warn">No header lines found. Paste the raw headers ("Show original"), not the message text.</div>'; return; }
+  var ar=all(t,'Authentication-Results').join(' ').toLowerCase();
+  function res(k){ var m=ar.match(new RegExp('\\b'+k+'=([a-z]+)')); return m?m[1]:'not found'; }
+  var spf=res('spf'), dkim=res('dkim'), dmarc=res('dmarc');
+  var from=all(t,'From')[0]||'', rp=all(t,'Return-Path')[0]||'', rt=all(t,'Reply-To')[0]||'';
+  var to=all(t,'Delivered-To')[0]||all(t,'To')[0]||'';
+  var lu=all(t,'List-Unsubscribe')[0]||'', lup=all(t,'List-Unsubscribe-Post')[0]||'';
+  var fd=dom(from), rd=dom(rp), rtd=dom(rt), tag=(to.match(/[^\s<+]+\+([^@\s>]+)@/)||[])[1];
+  var rows=[['SPF',spf],['DKIM',dkim],['DMARC',dmarc],['From',from],['Return-Path',rp],['Reply-To',rt||'none'],['Sent to',to||'not found'],['List-Unsubscribe',lu||'none'],['One-click (RFC 8058)',/one-click/i.test(lup)?'yes':'no']];
+  var h='<table>'+rows.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>';}).join('')+'</table>';
+  var notes=[], cls='verdict', v;
+  var authFail=/fail/.test(dmarc) || (dmarc==='not found' && /fail/.test(spf+dkim));
+  if(rtd && fd && base(rtd)!==base(fd) && FREE.indexOf(rtd)>=0) notes.push('Reply-To points to a free webmail address ('+esc(rtd)+') while From claims '+esc(fd)+'. Do not reply.');
+  if(fd && rd && base(fd)!==base(rd)) notes.push('Bounce domain ('+esc(rd)+') differs from From ('+esc(fd)+'). Normal for newsletters sent through a mailing service, suspicious only together with failed authentication.');
+  if(tag) notes.push('Plus tag found: <code>'+esc(tag)+'</code>. That is the site you gave this address to.');
+  if(authFail){ cls+=' bad'; v='Authentication did not pass (DMARC '+esc(dmarc)+'). Treat it as spam or phishing: use "Report spam" or "Report phishing", do not click any link, including unsubscribe.'; }
+  else if(dmarc==='pass' && lu){ v='Genuine sender with an official unsubscribe'+(/one-click/i.test(lup)?' and one-click support':'')+'. If you recognise it, use your mail app\'s own Unsubscribe button. If you never signed up, report it as spam instead.'; }
+  else if(dmarc==='pass'){ cls+=' warn'; v='Genuine sender domain, but no List-Unsubscribe header. Bulk senders are required to provide one, so report it as spam rather than hunting for a link in the body.'; }
+  else { cls+=' warn'; v='No DMARC result in these headers (some providers omit it). Without proof of the sender, report rather than unsubscribe.'; }
+  o.innerHTML='<div class="'+cls+'"><strong>Verdict:</strong> '+v+(notes.length?'<ul><li>'+notes.join('</li><li>')+'</li></ul>':'')+'</div>'+h+
+   '<p>Next step for the senders that keep coming back: <a href="https://wethepurple.org/articles/how-to-stop-spam-emails">the 5 steps that actually cut spam</a>.</p>';
+};
+</script>
+</body>
+</html>
