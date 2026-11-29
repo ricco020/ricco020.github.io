@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RAID 1 mirror picker: which mdadm member is current?</title>
+<meta name="description" content="Paste the mdadm --examine output of both RAID 1 members. It compares Events, Update Time, Array UUID and Array State, names the current member and prints the read-only losetup offset. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/raid1-mirror-picker/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  textarea { width: 100%; box-sizing: border-box; height: 15rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  pre { background: #eee; padding: .6rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>RAID 1 mirror picker</h1>
+<p>When a Linux software mirror (mdadm) breaks, the question that decides everything is which member holds the newest data. Rebuild in the wrong direction and the stale disk overwrites the good one. Run <code>mdadm --examine /dev/sdX1</code> on each member (it only reads), paste both outputs below, and this page compares them. Nothing leaves your browser.</p>
+
+<div class="grid">
+  <div><label for="a"><strong>Member A</strong> (mdadm --examine output)</label><textarea id="a" spellcheck="false" placeholder="/dev/sdb1:
+          Magic : a92b4efc
+        Version : 1.2
+     Array UUID : ...
+     Raid Level : raid1
+    Data Offset : 264192 sectors
+    Update Time : ...
+         Events : 1874
+   Array State : AA"></textarea></div>
+  <div><label for="b"><strong>Member B</strong> (mdadm --examine output)</label><textarea id="b" spellcheck="false"></textarea></div>
+</div>
+<button id="go" type="button">Compare members</button>
+<div id="out"></div>
+
+<h2>What it reads, and why</h2>
+<table>
+<tr><th>Field</th><th>What it tells you</th></tr>
+<tr><td>Array UUID</td><td>Both members must show the same value. Different UUIDs mean the two disks never belonged to the same mirror.</td></tr>
+<tr><td>Events</td><td>Incremented on every metadata update. The member with the higher count was written to last and is the current copy. Equal counts mean the members agree.</td></tr>
+<tr><td>Update Time</td><td>The same answer in plain dates. It confirms the Events verdict, it does not override it (a wrong system clock can lie).</td></tr>
+<tr><td>Version</td><td>0.90 and 1.0 keep metadata at the end of the partition, so the filesystem starts at offset 0. 1.1 and 1.2 (the modern default) keep it at the start, so a single member looks unformatted.</td></tr>
+<tr><td>Data Offset</td><td>Where the filesystem really starts, in 512-byte sectors. This is the number you give to <code>losetup --offset</code>.</td></tr>
+<tr><td>Array State</td><td>What each member believed about the other when it was last updated. A dot marks a member it saw as missing.</td></tr>
+</table>
+
+<p>The full recovery order (image both members first, assemble read-only, mount without journal replay, rebuild last) is written up in <a href="https://www.save-my-disk.com/en/blog/raid-1-recovery-2026">how to recover data from a RAID 1 drive without destroying the mirror</a>. For arrays other than a mirror (RAID 5, 6, 10, hardware controllers), see the wider <a href="https://www.save-my-disk.com/en/blog/raid-data-recovery">RAID data recovery guide</a>.</p>
+
+<footer>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. Client-side only, no tracking. Field semantics from the mdadm(8) manual and md(4).</footer>
+
+<script>
+function parse(t) {
+  const f = {};
+  t.split(/\r?\n/).forEach(l => {
+    const m = l.match(/^\s*([A-Za-z][A-Za-z .]*?)\s*:\s*(.+?)\s*$/);
+    if (m) f[m[1].toLowerCase()] = m[2];
+  });
+  const dev = (t.match(/^\s*(\/dev\/\S+):\s*$/m) || [])[1] || '';
+  return {
+    dev,
+    version: f['version'] || '',
+    uuid: f['array uuid'] || f['uuid'] || '',
+    level: f['raid level'] || '',
+    events: f['events'] || '',
+    update: f['update time'] || '',
+    offset: f['data offset'] ? parseInt(f['data offset'], 10) : null,
+    state: f['array state'] || f['state'] || '',
+    role: f['device role'] || ''
+  };
+}
+function cmpEvents(x, y) {
+  const a = x.split('.').map(Number), b = y.split('.').map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] || 0) - (b[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function offsetFor(p) {
+  if (/^0\.9|^1\.0/.test(p.version)) return 0;
+  return p.offset;
+}
+document.getElementById('go').onclick = () => {
+  const A = parse(document.getElementById('a').value), B = parse(document.getElementById('b').value);
+  const out = document.getElementById('out');
+  if (!A.events || !B.events) { out.innerHTML = '<div class="verdict warn">An Events line is missing in one of the outputs. Paste the full <code>mdadm --examine</code> output of a member partition (for example /dev/sdb1, not /dev/md0).</div>'; return; }
+  const name = (p, d) => p.dev || d;
+  const nA = name(A, 'Member A'), nB = name(B, 'Member B');
+  let rows = '<table><tr><th></th><th>' + esc(nA) + '</th><th>' + esc(nB) + '</th></tr>';
+  [['Version','version'],['Array UUID','uuid'],['Raid Level','level'],['Events','events'],['Update Time','update'],['Data Offset (sectors)','offset'],['Array State','state'],['Device Role','role']].forEach(([l,k]) => {
+    rows += '<tr><td>' + l + '</td><td>' + esc(A[k] ?? '') + '</td><td>' + esc(B[k] ?? '') + '</td></tr>';
+  });
+  rows += '</table>';
+  let v = '', cls = 'verdict';
+  if (A.uuid && B.uuid && A.uuid !== B.uuid) { cls += ' warn'; v = '<strong>Stop.</strong> The Array UUIDs differ: these two partitions do not belong to the same mirror. Check the device letters with <code>lsblk</code> before going further.'; }
+  else {
+    const c = cmpEvents(A.events, B.events);
+    let cur = A, curName = nA;
+    if (c === 0) v = '<strong>The members agree</strong> (same Events count ' + esc(A.events) + '). Either one is a complete copy. Image both anyway, then work from one image.';
+    else {
+      if (c < 0) { cur = B; curName = nB; }
+      const other = cur === A ? B : A;
+      v = '<strong>' + esc(curName) + ' is the current member</strong>: Events ' + esc(cur.events) + ' against ' + esc(other.events) + '. The other disk stopped receiving writes earlier and is the stale copy.';
+      if (cur.update && other.update && Date.parse(cur.update) < Date.parse(other.update)) { cls += ' warn'; v += ' <br>Note: its Update Time is older than the other member\'s. Events is the more reliable counter, but this mismatch (often a wrong clock) is a reason to image both before choosing.'; }
+    }
+    const off = offsetFor(cur);
+    if (off === 0) v += '<br>Metadata ' + esc(cur.version) + ' sits at the end of the partition: the filesystem starts at offset 0, the member can be read like an ordinary partition (from its image).';
+    else if (off) v += '<br>Metadata ' + esc(cur.version) + ' sits at the start: the filesystem begins ' + off + ' sectors in (' + (off * 512) + ' bytes). On the image of this member:<pre>losetup --find --show --read-only --offset ' + (off * 512) + ' /dev/loop0p1\nmount -o ro,noload /dev/loopN /mnt/rescue</pre>Replace loop0p1 and loopN with the devices losetup printed. Use <code>-o ro,norecovery</code> for XFS.';
+    v += '<br>Rebuild only after your files are copied elsewhere, and rebuild <em>from</em> the current member.';
+  }
+  out.innerHTML = '<div class="' + cls + '">' + v + '</div>' + rows;
+};
+</script>
+</body>
+</html>
