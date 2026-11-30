@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Astro deploy recipe: static files or Node server, with systemd and Caddy config</title>
+<meta name="description" content="Paste your astro.config.mjs and package.json. It reads the output mode and the adapter, says whether the site ships as plain files in dist/ or needs a Node process, and prints the build command, the systemd unit and the Caddy block for a VPS. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/astro-deploy-recipe/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea, input { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 13rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  fieldset { border: 1px solid #999; border-radius: 6px; margin-top: 1rem; }
+  label { display: block; margin: .3rem 0; }
+  input[type=text] { padding: .3rem; border: 1px solid #999; border-radius: 4px; width: 16rem; max-width: 100%; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  pre { background: #eee; padding: .6rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Astro deploy recipe</h1>
+<p>Astro can ship a site two ways: plain files in <code>dist/</code> that any web server can serve, or a server bundle in <code>dist/server/</code> that must run as a Node process. Which one you have depends on <code>output</code>, on the adapter, and on whether any page sets <code>export const prerender = false</code>. Paste your config, tick what the site does, and this page prints the commands and config for a Linux VPS. Nothing leaves your browser.</p>
+
+<label for="cfg"><strong>astro.config.mjs</strong></label>
+<textarea id="cfg" spellcheck="false" placeholder="import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+
+export default defineConfig({
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+});"></textarea>
+<label for="pkg"><strong>package.json</strong> (optional, used to read the Astro version)</label>
+<textarea id="pkg" spellcheck="false" style="height:7rem" placeholder='{ "dependencies": { "astro": "^5.15.0", "@astrojs/node": "^9.4.0" } }'></textarea>
+
+<fieldset>
+  <legend>What the site does</legend>
+  <label><input type="checkbox" id="od" /> At least one page or endpoint has <code>export const prerender = false</code></label>
+  <label><input type="checkbox" id="act" /> It uses Astro Actions, sessions, cookies read per request or form handlers</label>
+  <label>Domain <input type="text" id="dom" value="www.example.com" /></label>
+  <label>Site folder on the server <input type="text" id="dir" value="/srv/mysite" /></label>
+</fieldset>
+<button id="go">Build my recipe</button>
+<div id="out"></div>
+
+<h2>What the recipe relies on</h2>
+<ul>
+  <li>With no adapter and the default <code>output: 'static'</code>, <code>astro build</code> writes plain HTML, CSS and JS to <code>dist/</code>. No Node at runtime.</li>
+  <li>Astro 5 removed <code>output: 'hybrid'</code>: on <code>'static'</code>, a page that sets <code>export const prerender = false</code> is rendered on demand, and that needs an adapter.</li>
+  <li><code>@astrojs/node</code> in <code>standalone</code> mode builds <code>dist/server/entry.mjs</code>, started with <code>node ./dist/server/entry.mjs</code>. It reads <code>HOST</code> and <code>PORT</code> (default 4321) and also serves the files of <code>dist/client/</code>.</li>
+  <li><code>middleware</code> mode builds a handler instead of a server: you mount it in Express or Fastify, which you run yourself.</li>
+  <li>The Vercel, Netlify and Cloudflare adapters build for that platform only: their output does not run on a plain VPS.</li>
+</ul>
+<p>To compare static hosts, managed Node platforms and VPS for each mode, with the <code>dist/client</code> and <code>dist/server</code> details and what a Node server costs per month, see the companion guide <a href="https://html5advent.com/guides/astro-hosting">how to host an Astro site</a> on html5advent.com.</p>
+
+<footer>
+  <p>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. MIT licensed, single HTML file, no tracking. Last updated 2026-11-30.</p>
+</footer>
+
+<script>
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function block(t,c){return '<h3>'+t+'</h3><pre>'+esc(c)+'</pre>';}
+function strip(s){return s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:])\/\/.*$/gm,'$1');}
+document.getElementById('go').onclick=function(){
+  var out=document.getElementById('out'), cfg=strip(document.getElementById('cfg').value), raw=document.getElementById('pkg').value.trim(), p={};
+  if(!cfg.trim()){out.innerHTML='<div class="verdict warn">Paste the content of astro.config.mjs (or .ts) first.</div>';return;}
+  if(raw){try{p=JSON.parse(raw);}catch(e){out.innerHTML='<div class="verdict warn">The package.json is not valid JSON. Paste the whole file, braces included, or leave it empty.</div>';return;}}
+  var deps=Object.assign({},p.dependencies||{},p.devDependencies||{});
+  var av=deps.astro?String(deps.astro):'', major=parseInt((av.match(/\d+/)||['0'])[0],10);
+  var om=cfg.match(/output\s*:\s*['"`](\w+)['"`]/), output=om?om[1]:'static';
+  var ad=null;
+  if(/@astrojs\/node/.test(cfg)||/\bnode\s*\(/.test(cfg)) ad='node';
+  if(/@astrojs\/vercel/.test(cfg)) ad='vercel';
+  if(/@astrojs\/netlify/.test(cfg)) ad='netlify';
+  if(/@astrojs\/cloudflare/.test(cfg)) ad='cloudflare';
+  if(!ad && /adapter\s*:/.test(cfg)) ad='other';
+  var mode=(cfg.match(/mode\s*:\s*['"`](standalone|middleware)['"`]/)||[])[1]||'';
+  var od=document.getElementById('od').checked, act=document.getElementById('act').checked;
+  var dom=document.getElementById('dom').value.trim()||'www.example.com';
+  var dir=(document.getElementById('dir').value.trim()||'/srv/mysite').replace(/\/$/,'');
+  var h='', ver=av?' (astro '+esc(av)+')':'';
+  if(output==='hybrid'){
+    h+='<div class="verdict warn"><code>output: \'hybrid\'</code> found'+ver+'. Astro 5 removed this value: on Astro 5 and later, delete the line (or set <code>\'static\'</code>) and keep <code>export const prerender = false</code> on the pages that must render per request. The result is the same as hybrid was.</div>';
+    output='static'; od=true;
+  }
+  var needServer = output==='server' || od || act;
+  if(!needServer){
+    h+='<div class="verdict"><strong>Static is enough.</strong> '+(ad?'An adapter is configured, but nothing is rendered on demand: ':'No adapter and ')+'<code>astro build</code> outputs plain files in <code>dist/</code>'+ver+'. Any static host works, or a VPS behind Caddy. No Node process to keep alive.</div>';
+    h+=block('Build','npm ci\nnpx astro build\nrsync -a --delete dist/ '+dir+'/dist/');
+    h+=block('Caddyfile (HTTPS certificate is automatic)',dom+' {\n\troot * '+dir+'/dist\n\tencode zstd gzip\n\ttry_files {path} {path}/ {path}.html\n\tfile_server\n\thandle_errors {\n\t\trewrite * /404.html\n\t\tfile_server\n\t}\n}');
+  }else if(!ad){
+    var why=output==='server'?'<code>output: \'server\'</code>':(od?'a page with <code>prerender = false</code>':'per-request features');
+    h+='<div class="verdict warn"><strong>An adapter is missing.</strong> The site uses '+why+' but no adapter is set, so <code>astro build</code> stops with an error. For a VPS, add the Node adapter:</div>';
+    h+=block('Add the Node adapter','npx astro add node\n# writes adapter: node({ mode: \'standalone\' }) in astro.config.mjs');
+    ad='node'; mode='standalone';
+  }
+  if(needServer && (ad==='vercel'||ad==='netlify'||ad==='cloudflare')){
+    h+='<div class="verdict warn">The <code>@astrojs/'+ad+'</code> adapter builds for '+ad.charAt(0).toUpperCase()+ad.slice(1)+' only. Deploy there with its CLI or Git integration, or switch to <code>@astrojs/node</code> to run the same site on any VPS (recipe below).</div>';
+    ad='node'; mode='standalone';
+  }else if(needServer && ad==='other'){
+    h+='<div class="verdict warn">An adapter is set but not one this page recognises. The recipe below is for <code>@astrojs/node</code>, the one that runs on a plain VPS.</div>';
+    ad='node'; if(!mode) mode='standalone';
+  }
+  if(needServer && ad==='node'){
+    if(mode==='middleware'){
+      h+='<div class="verdict"><strong>Node, middleware mode.</strong> <code>dist/server/entry.mjs</code> exports a handler, not a server. Mount it in your own Express app, serve <code>dist/client/</code> as static files, and run that app under systemd.</div>';
+      h+=block('server.mjs (Express)',"import express from 'express';\nimport { handler as ssrHandler } from './dist/server/entry.mjs';\n\nconst app = express();\napp.use('/', express.static('dist/client/'));\napp.use(ssrHandler);\napp.listen(process.env.PORT || 4321, '127.0.0.1');");
+      var start='/usr/bin/node server.mjs';
+    }else{
+      h+='<div class="verdict"><strong>You need a Node process.</strong> Node adapter in standalone mode: <code>astro build</code> writes <code>dist/server/entry.mjs</code>, which serves the pages and the files of <code>dist/client/</code>. Run it under systemd with Caddy in front for HTTPS.</div>';
+      var start='/usr/bin/node ./dist/server/entry.mjs';
+    }
+    h+=block('Build on the server (or in CI, then copy dist/ and node_modules/)','cd '+dir+'\nnpm ci\nnpx astro build\n# test it once by hand:\nHOST=127.0.0.1 PORT=4321 '+start.replace('/usr/bin/',''));
+    h+=block('/etc/systemd/system/mysite.service','[Unit]\nDescription=Astro site '+dom+'\nAfter=network.target\n\n[Service]\nWorkingDirectory='+dir+'\nEnvironment=NODE_ENV=production\nEnvironment=HOST=127.0.0.1\nEnvironment=PORT=4321\nExecStart='+start+'\nRestart=always\nUser=www-data\n\n[Install]\nWantedBy=multi-user.target');
+    h+=block('Enable it','sudo systemctl daemon-reload\nsudo systemctl enable --now mysite\njournalctl -u mysite -f');
+    h+=block('Caddyfile (HTTPS certificate is automatic)',dom+' {\n\tencode zstd gzip\n\treverse_proxy 127.0.0.1:4321\n}');
+    h+='<p>Several Astro sites can share one small VPS: give each its own <code>PORT</code>, its own systemd unit and its own block in the Caddyfile.</p>';
+  }
+  if(major && major<5 && output!=='hybrid') h+='<p>Astro '+esc(av)+' detected: these notes follow Astro 5 and later. On Astro 4, per-page on-demand rendering on a static site needs <code>output: \'hybrid\'</code>.</p>';
+  h+='<p>Next step: pick the host type that matches the verdict above, with the comparison in <a href="https://html5advent.com/guides/astro-hosting">how to host an Astro site</a>.</p>';
+  out.innerHTML=h;
+};
+</script>
+</body>
+</html>
