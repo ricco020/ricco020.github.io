@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>External drive not showing up? Read what lsblk or diskutil says</title>
+<meta name="description" content="Paste the output of lsblk (Linux) or diskutil list external (macOS). It tells you which layer is broken: USB link, partition table, filesystem or just the mount, and the next step that does not destroy data. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/external-drive-check/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 13rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  pre { background: #eee; padding: .6rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>External drive check</h1>
+<p>"Not showing up" can mean four different failures, and the safe next step is different for each. The operating system already knows which one you have. Run one of these read-only commands with the drive plugged in, paste the output, and the page tells you which layer is broken.</p>
+<pre># Linux (key="value" output, parent column included)
+lsblk -P -o NAME,PKNAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,TRAN
+
+# macOS
+diskutil list external</pre>
+
+<label for="in"><strong>Command output</strong></label>
+<textarea id="in" spellcheck="false" placeholder='NAME="sdb" PKNAME="" SIZE="1.8T" TYPE="disk" FSTYPE="" MOUNTPOINT="" TRAN="usb"
+NAME="sdb1" PKNAME="sdb" SIZE="1.8T" TYPE="part" FSTYPE="" MOUNTPOINT="" TRAN=""'></textarea>
+<button id="go" type="button">Check the drive</button>
+<div id="out"></div>
+
+<h2>The four layers</h2>
+<table>
+<tr><th>What the system shows</th><th>Broken layer</th><th>Safe next step</th><th>Do not</th></tr>
+<tr><td>Drive absent, or size 0</td><td>USB link, enclosure bridge, or the drive itself</td><td>Other cable, rear port, powered hub, then <code>dmesg | tail</code> (Linux) or System Information, USB (macOS). Clicking or no spin: stop powering it.</td><td>Keep replugging a drive that clicks</td></tr>
+<tr><td>Disk listed, no partition</td><td>Partition table</td><td>Image the disk, then scan the image with recovery software or TestDisk</td><td>Initialize (Windows) or erase (macOS)</td></tr>
+<tr><td>Partition listed, no filesystem type</td><td>Filesystem (Windows calls it RAW)</td><td>Image first, then recovery software reads files without the filesystem</td><td>Format, or run chkdsk /f on a failing disk</td></tr>
+<tr><td>Filesystem known, not mounted</td><td>Mount only</td><td>Mount read-only, copy the data off</td><td>Force a repair before copying</td></tr>
+</table>
+<p>On Windows, Disk Management shows the same layers with other words: no disk entry or "No Media" is the first row, "Not Initialized" or "Unallocated" the second, "RAW" the third, a healthy volume without a letter the fourth.</p>
+
+<p>The full procedure for each case, including the chkdsk trap and when a lab is the only option, is in <a href="https://www.save-my-disk.com/en/blog/external-hard-drive-recovery">external hard drive recovery: what to do when the drive stops working</a>.</p>
+
+<footer>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. Client-side only, no tracking. Column meanings from the lsblk(8) manual, diskutil(8) for macOS.</footer>
+
+<script>
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var SAFE_FS=/^(ntfs|vfat|exfat|ext[234]|xfs|btrfs|hfsplus|apfs|f2fs|udf|iso9660|crypto_luks|LVM2_member|linux_raid_member|zfs_member)$/i;
+function zeroSize(s){return !s || /^0(\.0+)?[BKMGTP]?$/i.test(s.trim());}
+function parseLsblk(t){
+  var rows=[];
+  t.split(/\r?\n/).forEach(function(l){
+    if(!/NAME="/.test(l)) return;
+    var r={}; l.replace(/([A-Z:-]+)="([^"]*)"/g,function(_,k,v){r[k]=v;}); rows.push(r);
+  });
+  return rows;
+}
+function checkLinux(rows){
+  var disks=rows.filter(function(r){return r.TYPE==="disk";});
+  if(!disks.length) return [{w:1,h:"No disk in the output",p:"lsblk lists every block device the kernel sees. No disk line means the paste is incomplete, or the drive never reached the kernel: USB link, enclosure bridge or drive. Check <code>dmesg | tail -n 30</code> right after plugging it in."}];
+  var ext=disks.filter(function(d){return (d.TRAN||"").toLowerCase()==="usb";});
+  var res=[];
+  if(!ext.length){
+    res.push({w:1,h:"No USB disk listed",p:"None of the "+disks.length+" disk(s) is on the usb transport. If your drive is USB, the kernel does not see it: change cable and port, use a powered hub for 2.5-inch drives, and read <code>dmesg | tail -n 30</code>. A message like <code>device descriptor read error</code> points to the bridge or cable, repeated <code>I/O error</code> on a new sdX points to the drive."});
+    ext=disks.filter(function(d){return !d.MOUNTPOINT && !rows.some(function(c){return c.PKNAME===d.NAME&&c.MOUNTPOINT;});});
+    if(!ext.length) return res;
+    res.push({w:0,h:"Checking the unmounted disk(s) instead",p:"TRAN was empty or not usb, so the check below covers disks with nothing mounted."});
+  }
+  ext.forEach(function(d){
+    var kids=rows.filter(function(c){return c.PKNAME===d.NAME&&c.TYPE!=="disk";});
+    var n="<code>/dev/"+esc(d.NAME)+"</code> ("+esc(d.SIZE||"?")+")";
+    if(zeroSize(d.SIZE)){res.push({w:1,h:n+": the bridge answers, the drive does not",p:"A size of 0 means the USB enclosure reports itself but no medium behind it. Typical of a dead enclosure board or a drive that does not spin up. Taking the bare drive out of the enclosure and connecting it by SATA or another adapter is the test that separates the two. If it clicks or beeps, stop: that is a lab case."});return;}
+    if(!kids.length){
+      if(d.FSTYPE){res.push({w:0,h:n+": filesystem directly on the disk ("+esc(d.FSTYPE)+")",p:"No partition table, but the kernel recognizes a filesystem on the whole disk. "+(d.MOUNTPOINT?"It is mounted at "+esc(d.MOUNTPOINT)+".":"Mount it read-only: <code>sudo mount -o ro /dev/"+esc(d.NAME)+" /mnt</code>")});return;}
+      res.push({w:1,h:n+": disk present, no partition, no filesystem",p:"The partition table is gone or unreadable. The data is usually still there. Do not initialize or repartition it. Make an image first (<code>ddrescue -d /dev/"+esc(d.NAME)+" disk.img disk.map</code> onto a larger drive), then scan the image with TestDisk or recovery software."});return;
+    }
+    kids.forEach(function(k){
+      var kn="<code>/dev/"+esc(k.NAME)+"</code> ("+esc(k.SIZE||"?")+")";
+      if(!k.FSTYPE){res.push({w:1,h:kn+": partition without a recognized filesystem",p:"This is what Windows shows as RAW. The partition entry survived, the filesystem header did not (or it is a type this system does not know). Do not format it and do not run a repair on a disk that may be failing. Image the partition, then let recovery software read the files from the image."});}
+      else if(k.MOUNTPOINT){res.push({w:0,h:kn+": "+esc(k.FSTYPE)+" mounted at "+esc(k.MOUNTPOINT),p:"This layer works. If files are missing inside it, you are facing deleted files, not a drive that does not show up: stop writing to it and use recovery software."});}
+      else if(SAFE_FS.test(k.FSTYPE)){res.push({w:0,h:kn+": "+esc(k.FSTYPE)+" recognized, not mounted",p:"Only the mount is missing. Mount it read-only and copy the data off before trying any repair: <code>sudo mount -o ro /dev/"+esc(k.NAME)+" /mnt</code>"+(/ntfs/i.test(k.FSTYPE)?". For NTFS left dirty by Windows, add <code>-t ntfs3</code> or use ntfs-3g with <code>ro</code>.":"")+(/luks|LVM2|raid/i.test(k.FSTYPE)?". This is a container: unlock or assemble it first, then mount what is inside read-only.":"")});}
+      else {res.push({w:0,h:kn+": "+esc(k.FSTYPE),p:"Recognized type, not mounted. Mount it read-only before anything else."});}
+    });
+  });
+  return res;
+}
+function checkMac(t){
+  var res=[], blocks=t.split(/(?=\/dev\/disk\d+ )/).filter(function(b){return /^\/dev\/disk\d+ /.test(b);});
+  if(!blocks.length) return [{w:1,h:"No external disk in the output",p:"<code>diskutil list external</code> prints nothing when macOS does not see the drive at all. Check System Information, USB: if the enclosure is not listed, it is the cable, port or bridge; if it is listed with no storage, the drive behind the bridge does not answer."}];
+  blocks.forEach(function(b){
+    var id=b.match(/^\/dev\/(disk\d+)/)[1];
+    if(/synthesized/.test(b.split("\n")[0])) return;
+    var rows=b.split(/\r?\n/).filter(function(l){return /^\s*\d+:/.test(l);});
+    var r0=rows[0]||"", parts=rows.slice(1);
+    var n="<code>"+esc(id)+"</code>";
+    if(!r0){res.push({w:1,h:n+": no partition row",p:"macOS lists the device but reads no layout. Usually a drive that does not answer reads: image it before anything else."});return;}
+    if(!/(GUID_partition_scheme|FDisk_partition_scheme|Apple_partition_scheme)/.test(r0)){
+      if(/\b(Windows_NTFS|ExFAT|Windows_FAT_32|DOS_FAT_32|Apple_HFS|APFS)\b/.test(r0)){res.push({w:0,h:n+": filesystem on the whole disk",p:"No partition scheme, but a known filesystem. Mount it with <code>diskutil mount readOnly "+esc(id)+"</code> and copy the data off."});return;}
+      res.push({w:1,h:n+": disk present, no partition scheme",p:"The partition map is missing or unreadable. Do not use Erase in Disk Utility. Image the disk first, then scan the image with recovery software or TestDisk."});return;
+    }
+    if(!parts.length){res.push({w:1,h:n+": partition scheme with no partition",p:"The map exists but lists nothing. Partitions are often recoverable by TestDisk from an image. Do not create a new volume."});return;}
+    parts.forEach(function(p){
+      var pid=(p.match(/(disk\d+s\d+)\s*$/)||[])[1]||"?";
+      if(/\b(EFI)\b/.test(p)&&/EFI/.test(p)&&/disk\d+s1\s*$/.test(p)) return;
+      if(/\b(Windows_NTFS|Microsoft Basic Data|ExFAT|Windows_FAT_32|DOS_FAT_32|Apple_HFS|APFS|Apple_APFS|Linux Filesystem)\b/.test(p)){res.push({w:0,h:"<code>"+esc(pid)+"</code>: "+esc(p.replace(/^\s*\d+:\s*/,"").replace(/\s+/g," ").trim()),p:"The partition type is known. If it does not appear in Finder, try <code>diskutil mount readOnly "+esc(pid)+"</code>. NTFS mounts read-only on macOS by default, which is what you want for copying off. If mount fails with a known type, the filesystem inside is damaged: image, then recovery software."});}
+      else {res.push({w:1,h:"<code>"+esc(pid)+"</code>: unknown partition type",p:"macOS does not recognize what is inside. Do not erase it. Image it and let recovery software read it."});}
+    });
+  });
+  return res;
+}
+document.getElementById("go").addEventListener("click",function(){
+  var t=document.getElementById("in").value, out=document.getElementById("out"), res;
+  if(/NAME="/.test(t)) res=checkLinux(parseLsblk(t));
+  else if(/\/dev\/disk\d+/.test(t)) res=checkMac(t);
+  else res=[{w:1,h:"Output not recognized",p:"Paste the full output of <code>lsblk -P -o NAME,PKNAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,TRAN</code> or <code>diskutil list external</code>. The plain lsblk tree cannot be parsed reliably because empty columns collapse."}];
+  out.innerHTML=res.map(function(r){return '<div class="verdict'+(r.w?' warn':'')+'"><strong>'+r.h+'</strong><br>'+r.p+'</div>';}).join("")+'<p>Next: <a href="https://www.save-my-disk.com/en/blog/external-hard-drive-recovery">the step-by-step recovery guide for each case</a>.</p>';
+});
+if(typeof module!=="undefined"){module.exports={parseLsblk:parseLsblk,checkLinux:checkLinux,checkMac:checkMac};}
+</script>
+</body>
+</html>
