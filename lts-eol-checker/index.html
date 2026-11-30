@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LTS end-of-life checker: paste node -v, os-release, java -version</title>
+<meta name="description" content="Paste the output of node -v, cat /etc/os-release, java -version or python3 --version. It finds the release line, says whether it is LTS, and counts the days until security fixes stop. Dates from endoflife.date, checked 30 November 2026. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/lts-eol-checker/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 9rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .wrap { overflow-x: auto; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  .bad { border-left-color: #c22; background: rgba(200,30,30,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>LTS end-of-life checker</h1>
+<p>"Is it LTS?" is the wrong question for a server. The useful one is: when do the security fixes for the line I am running stop? Paste the output of one or more of these commands, one per line, and this page names the release line, says whether it is LTS and counts the days left. Nothing leaves your browser.</p>
+<p><code>node -v</code> &nbsp; <code>cat /etc/os-release</code> (or <code>lsb_release -a</code>) &nbsp; <code>java -version</code> &nbsp; <code>python3 --version</code></p>
+<label for="in"><strong>Command output</strong></label>
+<textarea id="in" spellcheck="false" placeholder="v20.18.1
+VERSION_ID=&quot;22.04&quot;
+openjdk version &quot;17.0.12&quot; 2024-07-16
+Python 3.10.12"></textarea>
+<button id="go" type="button">Check support dates</button>
+<div id="out"></div>
+
+<h2>How to read the result</h2>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>Active</td><td>Still in the phase that accepts backported improvements (Node.js Active LTS, Python bugfix phase).</td></tr>
+<tr><td>Security only</td><td>Supported, but only critical and security fixes go in (Node.js Maintenance LTS, Python security phase). Plan the upgrade now.</td></tr>
+<tr><td>End of life</td><td>No more fixes from the project. Ubuntu Pro (ESM) and Oracle extended support can still cover some lines for a fee; the date is shown when it exists.</td></tr>
+</table>
+<p>Two caveats. Java dates are Oracle JDK Premier Support: an OpenJDK build from Temurin, Corretto or your distribution follows its vendor's calendar, which can be longer. And the official date is rarely the real deadline: libraries usually drop an old runtime before the project does. Why that happens, and how Node.js, Ubuntu and Java each define LTS, is explained in <a href="https://versiondude.net/articles/what-is-an-lts-version">LTS version meaning: Long Term Support and the real end dates</a>. To understand what the major, minor and patch numbers promise inside one line, see <a href="https://versiondude.net/articles/what-is-semantic-versioning">what is semantic versioning</a>.</p>
+
+<h2>Dates used</h2>
+<div class="wrap" id="dates"></div>
+
+<footer>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. Client-side only, no tracking. Dates from <a href="https://endoflife.date/">endoflife.date</a> (Node.js, Ubuntu, Oracle JDK, Python), snapshot of 30 November 2026.</footer>
+<script>
+const DATA = {"nodejs": [{"cycle": "26", "lts": "2026-10-28", "eol": "2029-04-30", "support": "2027-10-27", "extendedSupport": false, "releaseDate": "2026-05-05"}, {"cycle": "25", "lts": false, "eol": "2026-06-01", "support": "2026-04-01", "extendedSupport": false, "releaseDate": "2025-10-15"}, {"cycle": "24", "lts": "2025-10-28", "eol": "2028-04-30", "support": "2026-10-20", "extendedSupport": false, "releaseDate": "2025-05-06"}, {"cycle": "23", "lts": false, "eol": "2025-06-01", "support": "2025-04-01", "extendedSupport": false, "releaseDate": "2024-10-16"}, {"cycle": "22", "lts": "2024-10-29", "eol": "2027-04-30", "support": "2025-10-21", "extendedSupport": true, "releaseDate": "2024-04-24"}, {"cycle": "21", "lts": false, "eol": "2024-06-01", "support": "2024-04-01", "extendedSupport": false, "releaseDate": "2023-10-17"}, {"cycle": "20", "lts": "2023-10-24", "eol": "2026-04-30", "support": "2024-10-22", "extendedSupport": true, "releaseDate": "2023-04-18"}, {"cycle": "19", "lts": false, "eol": "2023-06-01", "support": "2023-04-01", "extendedSupport": false, "releaseDate": "2022-10-18"}, {"cycle": "18", "lts": "2022-10-25", "eol": "2025-04-30", "support": "2023-10-18", "extendedSupport": true, "releaseDate": "2022-04-19"}, {"cycle": "17", "lts": false, "eol": "2022-06-01", "support": "2022-04-01", "extendedSupport": false, "releaseDate": "2021-10-19"}, {"cycle": "16", "lts": "2021-10-26", "eol": "2023-09-11", "support": "2022-10-18", "extendedSupport": true, "releaseDate": "2021-04-20"}], "ubuntu": [{"cycle": "26.10", "lts": false, "eol": "2027-07-15", "support": "2027-07-15", "extendedSupport": false, "releaseDate": "2026-10-15"}, {"cycle": "26.04", "lts": true, "eol": "2031-05-29", "support": "2031-05-29", "extendedSupport": "2036-04-23", "releaseDate": "2026-04-23"}, {"cycle": "25.10", "lts": false, "eol": "2026-07-01", "support": "2026-07-01", "extendedSupport": false, "releaseDate": "2025-10-09"}, {"cycle": "25.04", "lts": false, "eol": "2026-01-17", "support": "2026-01-17", "extendedSupport": false, "releaseDate": "2025-04-17"}, {"cycle": "24.10", "lts": false, "eol": "2025-07-10", "support": "2025-07-10", "extendedSupport": false, "releaseDate": "2024-10-10"}, {"cycle": "24.04", "lts": true, "eol": "2029-05-31", "support": "2029-05-31", "extendedSupport": "2034-04-25", "releaseDate": "2024-04-25"}, {"cycle": "23.10", "lts": false, "eol": "2024-07-12", "support": "2024-07-12", "extendedSupport": false, "releaseDate": "2023-10-12"}, {"cycle": "23.04", "lts": false, "eol": "2024-01-20", "support": "2024-01-20", "extendedSupport": false, "releaseDate": "2023-04-20"}, {"cycle": "22.10", "lts": false, "eol": "2023-07-20", "support": "2023-07-20", "extendedSupport": false, "releaseDate": "2022-10-20"}, {"cycle": "22.04", "lts": true, "eol": "2027-06-01", "support": "2024-09-30", "extendedSupport": "2032-04-21", "releaseDate": "2022-04-21"}, {"cycle": "21.10", "lts": false, "eol": "2022-07-14", "support": "2022-07-14", "extendedSupport": false, "releaseDate": "2021-10-14"}, {"cycle": "21.04", "lts": false, "eol": "2022-01-20", "support": "2022-01-20", "extendedSupport": false, "releaseDate": "2021-04-22"}, {"cycle": "20.10", "lts": false, "eol": "2021-07-22", "support": "2021-07-22", "extendedSupport": false, "releaseDate": "2020-10-22"}, {"cycle": "20.04", "lts": true, "eol": "2025-05-31", "support": "2022-10-01", "extendedSupport": "2030-04-23", "releaseDate": "2020-04-23"}, {"cycle": "19.10", "lts": false, "eol": "2020-07-06", "support": "2020-07-06", "extendedSupport": false, "releaseDate": "2019-10-17"}, {"cycle": "19.04", "lts": false, "eol": "2020-01-23", "support": "2020-01-23", "extendedSupport": false, "releaseDate": "2019-04-18"}, {"cycle": "18.10", "lts": false, "eol": "2019-07-18", "support": "2019-07-18", "extendedSupport": false, "releaseDate": "2018-10-18"}, {"cycle": "18.04", "lts": true, "eol": "2023-05-31", "support": "2023-05-31", "extendedSupport": "2028-04-26", "releaseDate": "2018-04-26"}], "oracle-jdk": [{"cycle": "27", "lts": false, "eol": "2027-03-31", "support": null, "extendedSupport": false, "releaseDate": "2026-09-15"}, {"cycle": "26", "lts": false, "eol": "2026-09-18", "support": null, "extendedSupport": false, "releaseDate": "2026-03-17"}, {"cycle": "25", "lts": true, "eol": "2030-09-30", "support": null, "extendedSupport": "2033-09-30", "releaseDate": "2025-09-16"}, {"cycle": "21", "lts": true, "eol": "2028-09-30", "support": null, "extendedSupport": "2031-09-30", "releaseDate": "2023-09-19"}, {"cycle": "17", "lts": true, "eol": "2026-09-30", "support": null, "extendedSupport": "2029-09-30", "releaseDate": "2021-09-14"}, {"cycle": "11", "lts": true, "eol": "2023-09-30", "support": null, "extendedSupport": "2032-01-31", "releaseDate": "2018-09-25"}, {"cycle": "8", "lts": true, "eol": "2022-03-31", "support": null, "extendedSupport": "2030-12-31", "releaseDate": "2014-03-18"}], "python": [{"cycle": "3.15", "lts": false, "eol": "2031-10-31", "support": "2028-10-09", "extendedSupport": null, "releaseDate": "2026-10-09"}, {"cycle": "3.14", "lts": false, "eol": "2030-10-31", "support": "2027-10-01", "extendedSupport": null, "releaseDate": "2025-10-07"}, {"cycle": "3.13", "lts": false, "eol": "2029-10-31", "support": "2026-10-01", "extendedSupport": null, "releaseDate": "2024-10-07"}, {"cycle": "3.12", "lts": false, "eol": "2028-10-31", "support": "2025-04-02", "extendedSupport": null, "releaseDate": "2023-10-02"}, {"cycle": "3.11", "lts": false, "eol": "2027-10-31", "support": "2024-04-01", "extendedSupport": null, "releaseDate": "2022-10-24"}, {"cycle": "3.10", "lts": false, "eol": "2026-10-01", "support": "2023-04-05", "extendedSupport": null, "releaseDate": "2021-10-04"}, {"cycle": "3.9", "lts": false, "eol": "2025-10-31", "support": "2022-05-17", "extendedSupport": null, "releaseDate": "2020-10-05"}, {"cycle": "3.8", "lts": false, "eol": "2024-10-07", "support": "2021-05-03", "extendedSupport": null, "releaseDate": "2019-10-14"}]};
+const NAMES = { nodejs: 'Node.js', ubuntu: 'Ubuntu', 'oracle-jdk': 'Java (Oracle JDK)', python: 'Python' };
+const today = new Date(); today.setHours(0,0,0,0);
+function days(s) { if (!s || s === true || s === false) return null; return Math.round((new Date(s + 'T00:00:00') - today) / 86400000); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function find(p, c) { return (DATA[p] || []).find(r => r.cycle === c); }
+function detect(text) {
+  const hits = []; const seen = new Set();
+  const add = (p, c, raw) => { const k = p + c; if (!seen.has(k)) { seen.add(k); hits.push({ p, c, raw }); } };
+  let m;
+  const rNode = /(?:^|\s|node\s*)v(\d{1,2})\.\d+\.\d+/gim; while ((m = rNode.exec(text))) add('nodejs', m[1], m[0].trim());
+  const rUb = /(?:VERSION_ID="?|Release:\s*|Ubuntu\s+)(\d{2}\.\d{2})/gi; while ((m = rUb.exec(text))) add('ubuntu', m[1], m[0].trim());
+  const rJ = /(?:java|openjdk) version "(\d+)(?:\.(\d+))?/gi;
+  while ((m = rJ.exec(text))) { const major = m[1] === '1' ? m[2] : m[1]; add('oracle-jdk', major, m[0].trim()); }
+  const rPy = /Python\s+(3\.\d{1,2})/gi; while ((m = rPy.exec(text))) add('python', m[1], m[0].trim());
+  return hits;
+}
+function judge(h) {
+  const r = find(h.p, h.c); const name = NAMES[h.p] + ' ' + h.c;
+  if (!r) return { cls: 'warn', html: '<strong>' + esc(name) + '</strong>: not in the table below (too old or not released). Check <a href="https://endoflife.date/' + h.p + '">endoflife.date/' + h.p + '</a>.' };
+  const lts = h.p === 'python' ? 'Python has no LTS label: every 3.x line gets about five years' : (r.lts ? 'LTS' : 'not an LTS line');
+  const dEol = days(r.eol), dSup = h.p === 'ubuntu' ? null : days(r.support), dExt = days(r.extendedSupport);
+  let cls, txt;
+  if (dEol !== null && dEol < 0) {
+    cls = 'bad'; txt = 'end of life since ' + r.eol + ' (' + (-dEol) + ' days ago): no more security fixes from ' + (h.p === 'oracle-jdk' ? 'Oracle Premier Support.' : 'the project.');
+    if (dExt !== null && dExt > 0) txt += ' Paid extended support runs until ' + r.extendedSupport + '.';
+  } else if (dSup !== null && dSup < 0) {
+    cls = 'warn'; txt = 'security fixes only, until ' + r.eol + ' (' + dEol + ' days left).';
+  } else {
+    cls = 'verdict'; txt = (h.p !== 'ubuntu' && r.support && r.support !== r.eol ? 'active until ' + r.support + ', ' : '') + 'supported until ' + r.eol + ' (' + dEol + ' days left).';
+  }
+  if (h.p === 'nodejs' && !r.lts) txt += ' Odd-numbered Node.js majors never become LTS: move to the next even major for production.';
+  if (h.p === 'oracle-jdk' && /openjdk/i.test(h.raw)) txt += ' This is an OpenJDK build: the date above is Oracle\'s, and your vendor (Temurin, Corretto, your distribution) may patch this line for longer. Check its own calendar.';
+  if (h.p === 'ubuntu' && !r.lts) txt += ' Interim Ubuntu releases get nine months: a server belongs on an LTS release.';
+  return { cls, html: '<strong>' + esc(name) + '</strong> (' + lts + '): ' + txt + ' <small>Read from: <code>' + esc(h.raw) + '</code></small>' };
+}
+document.getElementById('go').addEventListener('click', () => {
+  const hits = detect(document.getElementById('in').value); const out = document.getElementById('out');
+  if (!hits.length) { out.innerHTML = '<div class="verdict warn">No version recognised. Paste the raw output of node -v, cat /etc/os-release, java -version or python3 --version.</div>'; return; }
+  out.innerHTML = hits.map(judge).map(j => '<div class="verdict ' + j.cls + '">' + j.html + '</div>').join('');
+});
+let t = '';
+for (const p of Object.keys(DATA)) {
+  t += '<h3>' + NAMES[p] + '</h3><table><tr><th>Line</th><th>LTS</th><th>Released</th><th>Active until (Node, Python)</th><th>Fixes end</th><th>Paid extension</th></tr>';
+  for (const r of DATA[p]) t += '<tr><td>' + esc(r.cycle) + '</td><td>' + (r.lts ? 'yes' : 'no') + '</td><td>' + esc(r.releaseDate || '') + '</td><td>' + esc(r.support || '') + '</td><td>' + esc(r.eol) + '</td><td>' + (r.extendedSupport && r.extendedSupport !== true ? esc(r.extendedSupport) : '') + '</td></tr>';
+  t += '</table>';
+}
+document.getElementById('dates').innerHTML = t;
+</script>
+</body>
+</html>
