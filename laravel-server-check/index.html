@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Laravel server requirements check: paste php -v and php -m</title>
+<meta name="description" content="Paste the output of php -v and php -m from your server. It checks the PHP version against your Laravel release (11, 12 or 13) and the extensions Laravel needs, and prints the apt command for what is missing. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/laravel-server-check/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea, input { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 13rem; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border: 1px solid #999; border-radius: 6px; }
+  fieldset { border: 1px solid #999; border-radius: 6px; margin-top: 1rem; }
+  label { display: block; margin: .3rem 0; }
+  input[type=text] { padding: .3rem; border: 1px solid #999; border-radius: 4px; width: 16rem; max-width: 100%; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  pre { background: #eee; padding: .6rem; border-radius: 6px; overflow-x: auto; font-size: .88rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+  table { border-collapse: collapse; width: 100%; margin-top: .6rem; font-size: .92rem; }
+  td, th { border: 1px solid #999; padding: .3rem .5rem; text-align: left; }
+  .ok { color: #2a7; font-weight: 600; } .ko { color: #c40; font-weight: 600; }
+  select { padding: .3rem; }
+</style>
+</head>
+<body>
+<h1>Laravel server requirements check</h1>
+<p>Before running <code>composer install</code> on a new server, check two things: the PHP version supported by your Laravel release, and the PHP extensions Laravel expects. On the server, run <code>php -v</code> and <code>php -m</code>, paste both outputs below, and this page lists what passes, what is missing, and the command to install it on Debian or Ubuntu. Nothing leaves your browser.</p>
+
+<label for="pv"><strong>Output of <code>php -v</code></strong></label>
+<textarea id="pv" spellcheck="false" style="height:5rem" placeholder="PHP 8.3.6 (cli) (built: ...) (NTS)"></textarea>
+<label for="pm"><strong>Output of <code>php -m</code></strong></label>
+<textarea id="pm" spellcheck="false" placeholder="[PHP Modules]
+Core
+ctype
+curl
+..."></textarea>
+
+<fieldset>
+  <legend>Your project</legend>
+  <label>Laravel release <select id="lv"><option value="13">13</option><option value="12">12</option><option value="11">11</option></select></label>
+  <label>Database <select id="db"><option value="mysql">MySQL / MariaDB</option><option value="pgsql">PostgreSQL</option><option value="sqlite">SQLite</option></select></label>
+  <label><input type="checkbox" id="redis" /> Redis for cache, sessions or queues (phpredis extension)</label>
+</fieldset>
+<button id="go">Check my server</button>
+<div id="out"></div>
+
+<h2>What the check relies on</h2>
+<ul>
+  <li>Supported PHP per release, from Laravel's support policy (checked 18 October 2026): Laravel 13 runs on PHP 8.3 to 8.5, Laravel 12 on 8.2 to 8.5, Laravel 11 on 8.2 to 8.4. Laravel 11 no longer gets security fixes since 12 March 2026.</li>
+  <li>Required extensions, from the Laravel deployment docs: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, Session, Tokenizer and XML. Several are compiled into PHP; the rest come from distribution packages.</li>
+  <li>Package names follow the Debian/Ubuntu scheme <code>php8.3-mbstring</code>. On other distributions the names differ, the extension list does not.</li>
+  <li><code>php -m</code> reads the CLI configuration. PHP-FPM has its own <code>php.ini</code>: after installing a package, restart <code>php8.x-fpm</code> too.</li>
+</ul>
+<p>Once PHP is right, the rest of the server (Nginx root on <code>public/</code>, permissions on <code>storage/</code> and <code>bootstrap/cache/</code>, Supervisor for queues, the scheduler cron) and how to size the VPS are in the companion guide <a href="https://html5advent.com/guides/best-hosting-for-laravel">Laravel hosting and deployment server requirements</a> on html5advent.com.</p>
+
+<footer>
+  <p>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. MIT licensed, single HTML file, no tracking. Last updated 2026-11-30.</p>
+</footer>
+
+<script>
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+var RANGE={'13':[[8,3],[8,5]],'12':[[8,2],[8,5]],'11':[[8,2],[8,4]]};
+// extension -> Debian/Ubuntu package suffix ('' = part of php-common / compiled in)
+var REQ=[['ctype',''],['curl','curl'],['dom','xml'],['fileinfo',''],['filter',''],['hash',''],['mbstring','mbstring'],['openssl',''],['pcre',''],['PDO',''],['session',''],['tokenizer',''],['xml','xml']];
+document.getElementById('go').onclick=function(){
+  var out=document.getElementById('out'), pv=document.getElementById('pv').value, pm=document.getElementById('pm').value;
+  var lv=document.getElementById('lv').value, db=document.getElementById('db').value, redis=document.getElementById('redis').checked;
+  var m=pv.match(/PHP\s+(\d+)\.(\d+)\.(\d+)/);
+  if(!m){out.innerHTML='<div class="verdict warn">No PHP version found. Paste the first line of <code>php -v</code>, it starts with <code>PHP 8.x.y</code>.</div>';return;}
+  var mods={}; pm.split(/\r?\n/).forEach(function(l){l=l.trim().toLowerCase(); if(l&&l.charAt(0)!=='[') mods[l]=1;});
+  if(!Object.keys(mods).length){out.innerHTML='<div class="verdict warn">The <code>php -m</code> output is empty. Paste the whole list of modules.</div>';return;}
+  var maj=+m[1], min=+m[2], v=maj+'.'+min, r=RANGE[lv];
+  var cmp=function(a,b){return a[0]-b[0]||a[1]-b[1];};
+  var low=cmp([maj,min],r[0])<0, high=cmp([maj,min],r[1])>0;
+  var list=REQ.slice();
+  if(db==='mysql') list.push(['pdo_mysql','mysql']);
+  if(db==='pgsql') list.push(['pdo_pgsql','pgsql']);
+  if(db==='sqlite') list.push(['pdo_sqlite','sqlite3']);
+  if(redis) list.push(['redis','redis']);
+  var miss=[], rows='';
+  list.forEach(function(e){var ok=!!mods[e[0].toLowerCase()]; if(!ok) miss.push(e); rows+='<tr><td><code>'+esc(e[0])+'</code></td><td class="'+(ok?'ok">present':'ko">missing')+'</td></tr>';});
+  var h='';
+  if(low) h+='<div class="verdict warn"><strong>PHP '+v+' is too old for Laravel '+lv+'</strong>, which needs PHP '+r[0].join('.')+' to '+r[1].join('.')+'. <code>composer install</code> will refuse the framework. Install a supported PHP (Ubuntu 24.04 ships 8.3; older releases need the ondrej/php PPA) or stay on an older Laravel release.</div>';
+  else if(high) h+='<div class="verdict warn"><strong>PHP '+v+' is newer than the range listed for Laravel '+lv+'</strong> ('+r[0].join('.')+' to '+r[1].join('.')+'). It may install, but it is not a supported pairing: upgrade Laravel or pin PHP '+r[1].join('.')+'.</div>';
+  else h+='<div class="verdict"><strong>PHP '+v+' is supported by Laravel '+lv+'</strong> (range '+r[0].join('.')+' to '+r[1].join('.')+').'+(lv==='11'?' Note: Laravel 11 no longer receives security fixes, plan the upgrade.':'')+'</div>';
+  h+=miss.length?'<div class="verdict warn"><strong>'+miss.length+' extension'+(miss.length>1?'s':'')+' missing.</strong></div>':'<div class="verdict"><strong>All '+list.length+' extensions checked are present.</strong></div>';
+  h+='<table><thead><tr><th>Extension</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  if(miss.length){
+    var pk={}, core=false; miss.forEach(function(e){ if(e[1]) pk['php'+v+'-'+e[1]]=1; else core=true; });
+    var names=Object.keys(pk);
+    if(names.length) h+='<h3>Install on Debian / Ubuntu</h3><pre>'+esc('sudo apt install -y '+names.join(' ')+'\nsudo systemctl restart php'+v+'-fpm\nphp -m   # check again')+'</pre>';
+    if(core) h+='<p>Some missing extensions ('+miss.filter(function(e){return !e[1];}).map(function(e){return '<code>'+esc(e[0])+'</code>';}).join(', ')+') ship with PHP itself or with <code>php'+v+'-common</code>: reinstall that package, or check that they are not disabled in <code>/etc/php/'+v+'/cli/conf.d/</code>.</p>';
+  }
+  h+='<p>Next step: web server root, permissions and sizing in <a href="https://html5advent.com/guides/best-hosting-for-laravel">Laravel hosting and deployment server requirements</a>.</p>';
+  out.innerHTML=h;
+};
+</script>
+</body>
+</html>
