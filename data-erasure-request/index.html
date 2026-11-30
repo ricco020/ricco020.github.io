@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Data broker erasure request generator (GDPR, UK GDPR, CCPA)</title>
+<meta name="description" content="Pick where you live and which brokers hold your data. It writes the erasure request with the right legal article, computes the legal reply deadline for each broker and exports a re-check calendar. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/data-erasure-request/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } textarea, input, select { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  label { display: block; margin-top: .8rem; font-weight: 600; }
+  input[type=text], input[type=email], input[type=date], select, textarea { width: 100%; box-sizing: border-box; padding: .5rem; border: 1px solid #999; border-radius: 6px; font-size: 1rem; }
+  textarea { height: 16rem; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  button { margin: 1rem .5rem 0 0; padding: .6rem 1.2rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .note { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Data broker erasure request generator</h1>
+<p>Opting out of a data broker means sending the same request again and again, then checking that each company answered in time. This page writes the request with the legal basis that applies where you live, lists the reply deadline for every broker you add, and exports a calendar file so you remember to search for yourself again. Your name and email stay in this page: nothing is sent anywhere.</p>
+
+<div class="grid">
+  <div>
+    <label for="law">Where you live</label>
+    <select id="law">
+      <option value="gdpr">European Union / EEA (GDPR)</option>
+      <option value="ukgdpr">United Kingdom (UK GDPR)</option>
+      <option value="ccpa">California (CCPA / CPRA)</option>
+      <option value="other">Elsewhere (no erasure law that I know of)</option>
+    </select>
+    <label for="sent">Date you send the requests</label>
+    <input type="date" id="sent" />
+  </div>
+  <div>
+    <label for="name">Your full name (as listed by the broker)</label>
+    <input type="text" id="name" autocomplete="off" placeholder="Jane Doe" />
+    <label for="mail">Email the broker should reply to</label>
+    <input type="email" id="mail" autocomplete="off" placeholder="alias@example.com" />
+  </div>
+</div>
+<label for="brokers">Brokers or people-search sites, one per line</label>
+<textarea id="brokers" style="height:7rem" spellcheck="false" placeholder="Spokeo
+Whitepages
+BeenVerified"></textarea>
+<label for="extra">Details that identify your record (old address, phone, profile URL). Optional.</label>
+<input type="text" id="extra" autocomplete="off" placeholder="Listed at 12 Example Street, Springfield" />
+<button id="go" type="button">Write the request</button>
+<button id="ics" type="button">Download re-check calendar (.ics)</button>
+<div id="out"></div>
+
+<h2>The rules this page applies</h2>
+<table>
+<tr><th>Where you live</th><th>Legal basis</th><th>Reply deadline</th></tr>
+<tr><td>EU / EEA</td><td><a href="https://gdpr-info.eu/art-17-gdpr/">GDPR Article 17</a> (right to erasure) and Article 21 (objection to direct marketing, which the broker cannot refuse)</td><td>One month from receipt, extendable by two more months if the broker tells you why (<a href="https://gdpr-info.eu/art-12-gdpr/">Article 12(3)</a>)</td></tr>
+<tr><td>United Kingdom</td><td>UK GDPR Article 17, same wording (<a href="https://ico.org.uk/for-the-public/your-right-to-get-your-data-deleted/">ICO guidance</a>)</td><td>One month, extendable by two months</td></tr>
+<tr><td>California</td><td>CCPA right to delete and right to opt out of sale or sharing (<a href="https://oag.ca.gov/privacy/ccpa">California Attorney General</a>)</td><td>45 calendar days, extendable by another 45 if the business notifies you</td></tr>
+<tr><td>Elsewhere</td><td>No statutory right in most places: the request relies on the broker's own opt-out policy</td><td>None. The page plans a check after 30 days</td></tr>
+</table>
+<p>If you live in California, send one request first through the state's <a href="https://privacy.ca.gov/drop/">Delete Request and Opt-out Platform (DROP)</a>: since 1 January 2026 it reaches every broker on the <a href="https://cppa.ca.gov/data_broker_registry/">California data broker registry</a> at once. Use this page for the sites DROP does not cover, such as people-search pages that are not registered.</p>
+
+<h2>Why a re-check matters</h2>
+<p>An erasure removes the current profile. It does not stop the same broker from rebuilding one from fresh public records a few months later. The calendar file puts a reminder on the legal deadline of each request and two follow-up searches at 3 and 6 months. Each step of the process, from finding your records to the honest limits of opting out, is covered in <a href="https://wethepurple.org/articles/how-to-delete-yourself-from-the-internet">how to delete yourself from the internet</a> and in <a href="https://wethepurple.org/articles/opt-out-data-brokers">how to opt out of data brokers, and what it costs you in time</a>. If you do not want to send dozens of these requests yourself, the first guide also covers the paid removal services that send them and keep re-checking for you.</p>
+
+<footer>Part of <a href="https://ricco020.github.io/">ricco020.github.io</a>. Client-side only, no tracking. Deadlines from GDPR Article 12(3) and the California Attorney General CCPA page, read on 30 November 2026. This is not legal advice.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+$('sent').value = new Date().toISOString().slice(0, 10);
+const RULES = {
+  gdpr:   { basis: 'Article 17 of the General Data Protection Regulation (GDPR)', obj: 'Under Article 21(3) GDPR, I also object to any processing of my personal data for direct marketing purposes, including its sale or disclosure to third parties.', when: 'within one month of receipt, as required by Article 12(3) GDPR', addM: 1, addD: 0, label: 'one month' },
+  ukgdpr: { basis: 'Article 17 of the UK General Data Protection Regulation (UK GDPR)', obj: 'Under Article 21(3) UK GDPR, I also object to any processing of my personal data for direct marketing purposes, including its sale or disclosure to third parties.', when: 'within one month of receipt, as required by Article 12(3) UK GDPR', addM: 1, addD: 0, label: 'one month' },
+  ccpa:   { basis: 'the California Consumer Privacy Act (Cal. Civ. Code 1798.105), as amended by the CPRA', obj: 'I also direct you not to sell or share my personal information (Cal. Civ. Code 1798.120), and to pass this deletion request to any service provider or contractor holding it.', when: 'within 45 calendar days, as required by the CCPA', addM: 0, addD: 45, label: '45 days' },
+  other:  { basis: 'your published privacy and opt-out policy', obj: 'Please also stop selling or sharing my information with third parties.', when: 'within 30 days', addM: 0, addD: 30, label: '30 days (no legal deadline)' }
+};
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function deadline(start, r) { const d = new Date(start + 'T12:00:00'); if (r.addM) d.setMonth(d.getMonth() + r.addM); d.setDate(d.getDate() + r.addD); return d; }
+function plus(start, months) { const d = new Date(start + 'T12:00:00'); d.setMonth(d.getMonth() + months); return d; }
+const iso = d => d.toISOString().slice(0, 10);
+function brokers() { return $('brokers').value.split(/\n/).map(s => s.trim()).filter(Boolean).slice(0, 100); }
+function letter(b, r) {
+  const name = $('name').value.trim() || '[your full name]', mail = $('mail').value.trim() || '[your email]', extra = $('extra').value.trim();
+  return 'Subject: Erasure request - ' + name + '\n\nTo ' + b + ',\n\nI am writing to request the erasure of all personal data you hold about me, under ' + r.basis + '.\n\n' +
+    'Name: ' + name + '\nContact email: ' + mail + (extra ? '\nDetails that identify my record: ' + extra : '') + '\n\n' + r.obj + '\n\n' +
+    'Please confirm in writing ' + r.when + ' that my data has been deleted, and tell me which third parties you disclosed it to. ' +
+    'Please do not ask for more information than is needed to locate my record.\n\nRegards,\n' + name;
+}
+$('go').onclick = () => {
+  const r = RULES[$('law').value], list = brokers(), start = $('sent').value;
+  if (!list.length) { $('out').innerHTML = '<div class="note">Add at least one broker name, one per line.</div>'; return; }
+  let rows = list.map(b => '<tr><td>' + esc(b) + '</td><td>' + iso(deadline(start, r)) + '</td><td>' + iso(plus(start, 3)) + '</td><td>' + iso(plus(start, 6)) + '</td></tr>').join('');
+  $('out').innerHTML = '<div class="note">Reply deadline: ' + r.label + ' after the broker receives the request. Send each copy through the broker\'s privacy email or request form and keep the confirmation.</div>' +
+    '<table><tr><th>Broker</th><th>Reply due by</th><th>Search again</th><th>Search again</th></tr>' + rows + '</table>' +
+    '<label for="txt">Request text (the first broker is filled in, change the name for each one)</label><textarea id="txt" spellcheck="false">' + esc(letter(list[0], r)) + '</textarea>';
+};
+$('ics').onclick = () => {
+  const r = RULES[$('law').value], list = brokers(), start = $('sent').value;
+  if (!list.length) { $('out').innerHTML = '<div class="note">Add at least one broker name, one per line.</div>'; return; }
+  const ev = (d, t, i) => 'BEGIN:VEVENT\r\nUID:' + i + '-' + iso(d) + '@data-erasure-request\r\nDTSTAMP:' + iso(new Date()).replace(/-/g, '') + 'T000000Z\r\nDTSTART;VALUE=DATE:' + iso(d).replace(/-/g, '') + '\r\nSUMMARY:' + t.replace(/[,;]/g, ' ') + '\r\nEND:VEVENT\r\n';
+  let body = '';
+  list.forEach((b, i) => { body += ev(deadline(start, r), 'Erasure reply due: ' + b, 'd' + i); });
+  body += ev(plus(start, 3), 'Search your name again on: ' + list.join(' / '), 'r3');
+  body += ev(plus(start, 6), 'Search your name again on: ' + list.join(' / '), 'r6');
+  const blob = new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ricco020//data-erasure-request//EN\r\n' + body + 'END:VCALENDAR\r\n'], { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'data-erasure-rechecks.ics'; a.click();
+};
+</script>
+</body>
+</html>
