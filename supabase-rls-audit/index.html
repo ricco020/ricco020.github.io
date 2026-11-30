@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Supabase RLS audit: 4 SQL queries to find tables anyone can read</title>
+<meta name="description" content="Four read-only SQL queries for the Supabase SQL editor: tables with RLS off, RLS on with no policy, policies that are just true, and tables the anon role can select. How to read each result and what to change." />
+<link rel="canonical" href="https://ricco020.github.io/supabase-rls-audit/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } pre { background:#222; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  pre { overflow-x: auto; padding: .7rem; border: 1px solid #999; border-radius: 6px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #f0f0f0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid #999; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .wrap { overflow-x: auto; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Supabase RLS audit in four queries</h1>
+<p>The anon key ships in your front-end bundle, so anything the <code>anon</code> role can select is public. Row Level Security (RLS) is what decides what it sees. Run these four read-only queries in the Supabase SQL editor. They change nothing.</p>
+
+<h2>1. Tables in <code>public</code> with RLS switched off</h2>
+<pre>select schemaname, tablename
+from pg_tables
+where schemaname = 'public' and not rowsecurity;</pre>
+<p>Every row listed is readable (and, with default grants, writable) by anyone holding the anon key. Fix: <code>alter table public.&lt;name&gt; enable row level security;</code> then add a policy, or the table goes dark for the client.</p>
+
+<h2>2. RLS on, but no policy</h2>
+<pre>select c.relname
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
+  and not exists (select 1 from pg_policy p where p.polrelid = c.oid);</pre>
+<p>Safe but probably not what you intended: the client gets zero rows and no error, which looks like a bug. The usual message when an insert is refused is covered in <a href="https://getshipfix.com/fix/supabase-new-row-violates-row-level-security-policy">new row violates row-level security policy</a>.</p>
+
+<h2>3. Policies that are just <code>true</code></h2>
+<pre>select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and (qual = 'true' or with_check = 'true');</pre>
+<p>A policy with <code>using (true)</code> is RLS in name only. Check the <code>roles</code> column: <code>{public}</code> or <code>{anon}</code> means anyone. Replace with a condition such as <code>auth.uid() = user_id</code>.</p>
+
+<h2>4. Tables the anon role can actually select</h2>
+<pre>select c.relname, c.relrowsecurity as rls_on
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r'
+  and has_table_privilege('anon', c.oid, 'select')
+order by c.relrowsecurity, c.relname;</pre>
+<p>Rows with <code>rls_on = false</code> are fully exposed. Rows with <code>true</code> depend on the policies from query 3. To confirm from the outside, call the REST endpoint with only the anon key and see what comes back: <code>curl "https://&lt;ref&gt;.supabase.co/rest/v1/&lt;table&gt;?select=*&amp;limit=1" -H "apikey: &lt;anon key&gt;"</code>. A step-by-step version of this is in <a href="https://getshipfix.com/fix/supabase-anon-key-exposed-data-readable">anon key exposed, data readable</a>.</p>
+
+<h2>How to read the combined result</h2>
+<div class="wrap"><table>
+<tr><th>Query hit</th><th>Meaning</th><th>Action</th></tr>
+<tr><td>1</td><td>No RLS at all</td><td>Enable RLS, write policies before shipping</td></tr>
+<tr><td>2</td><td>Locked, no way in</td><td>Add a select/insert policy per role</td></tr>
+<tr><td>3</td><td>RLS bypassed by policy</td><td>Scope to <code>auth.uid()</code> or a membership table</td></tr>
+<tr><td>4 with rls_on = false</td><td>Public data</td><td>Same as query 1, urgent if it holds user data</td></tr>
+</table></div>
+<p>Views are not covered: a view runs with its owner's rights unless created with <code>security_invoker = true</code> (Postgres 15+), so check them separately. The service-role key bypasses RLS by design and must never reach the browser.</p>
+
+<footer>Queries read the Postgres system catalogs only. Background: the Supabase documentation on Row Level Security (supabase.com/docs/guides/database/postgres/row-level-security). If a fix is stuck, <a href="https://getshipfix.com/">ShipFix</a> fixes this class of error on your repo for a fixed price. <a href="https://ricco020.github.io/">All tools</a>.</footer>
+</body>
+</html>
