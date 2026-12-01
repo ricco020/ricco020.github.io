@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VPN Leak Guard Pro: continuous VPN drop alerts for Chrome | 4.99 EUR/month</title>
+<meta name="description" content="VPN Leak Guard Pro adds a continuous background watch to the free Chrome extension: if your public IP falls back to your home IP while the VPN is on, you get a desktop notification. 4.99 EUR/month, cancel anytime. The leak test and WebRTC block stay free." />
+<link rel="canonical" href="https://ricco020.github.io/vpn-leak-guard-pro/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .price { font-size: 1.4rem; font-weight: 700; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>VPN Leak Guard Pro</h1>
+<p class="subtitle">Continuous VPN drop alerts for the free VPN Leak Guard Chrome extension. <span class="price">4.99 EUR/month</span>, cancel anytime.</p>
+
+<p><a class="cta" href="https://pay.hostpilote.com/vpn-leak-guard?src=gh-pro-landing">Go Pro: 4.99 EUR/month</a>
+<a class="secondary" href="https://ricco020.github.io/vpn-leak-guard/">Free version</a>
+<a class="secondary" href="https://chromewebstore.google.com/detail/dlpikagegmmcphbaalmcedldgpnononn">Chrome Web Store</a></p>
+
+<h2>What Pro adds</h2>
+<p>The free extension runs a full leak test when you click. Pro adds a background watch that runs on its own while Chrome is open:</p>
+<ul>
+  <li>It re-checks your public IP on a regular alarm and compares it with the home IP you saved.</li>
+  <li>If the VPN drops and your traffic falls back to your home IP, you get a desktop notification immediately, so you can pause sensitive browsing before anything leaks.</li>
+  <li>The watch only activates with a valid license; the extension verifies the license key against the payment server and never sends your IP anywhere.</li>
+</ul>
+
+<h2>Free vs Pro</h2>
+<table>
+  <tr><th>Feature</th><th>Free</th><th>Pro (4.99 EUR/month)</th></tr>
+  <tr><td>One-shot WebRTC, DNS and IP leak test from the popup</td><td>Yes</td><td>Yes</td></tr>
+  <tr><td>One-click WebRTC leak block on websites</td><td>Yes</td><td>Yes</td></tr>
+  <tr><td>Continuous background VPN drop watch with desktop notification</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Analytics, accounts, remote code</td><td>None</td><td>None</td></tr>
+</table>
+
+<h2>How it works</h2>
+<ol>
+  <li>Install the free extension from the <a href="https://chromewebstore.google.com/detail/dlpikagegmmcphbaalmcedldgpnononn">Chrome Web Store</a> or load the <a href="https://github.com/ricco020/vpn-leak-guard">open source code</a> unpacked.</li>
+  <li>Click <a href="https://pay.hostpilote.com/vpn-leak-guard?src=gh-pro-landing">Go Pro</a> and pay 4.99 EUR/month through Stripe Checkout (card, cancel anytime, no auto-renewal surprise: the subscription is listed in your Stripe receipt).</li>
+  <li>Paste the license key <code>VLG-...</code> shown after payment into the extension's Settings tab and press Activate.</li>
+  <li>The watch starts. The badge in the popup switches from FREE to PRO.</li>
+</ol>
+
+<h2>Honest limits</h2>
+<ul>
+  <li>Chrome exempts extension pages from the WebRTC blocking policy, so the block applies to websites, not to the popup itself (measured and documented).</li>
+  <li>The watch needs Chrome to be running; it cannot alert while the browser is closed.</li>
+  <li>No VPN is perfect: this tool detects a drop after it happens, it does not prevent the first packets from leaving. Use the kill switch of your VPN client as the first line of defense.</li>
+</ul>
+
+<p><a class="cta" href="https://pay.hostpilote.com/vpn-leak-guard?src=gh-pro-landing">Go Pro: 4.99 EUR/month</a></p>
+
+<footer>
+  <p>VPN Leak Guard is open source (MIT): <a href="https://github.com/ricco020/vpn-leak-guard">github.com/ricco020/vpn-leak-guard</a>. Hosted version: <a href="https://ricco020.github.io/vpn-leak-guard/">ricco020.github.io/vpn-leak-guard</a>. Payment is processed by Stripe on pay.hostpilote.com; only the license key is sent to the verification endpoint, never your IP. <a href="https://github.com/ricco020/vpn-leak-guard/blob/main/PRIVACY.md">Privacy policy</a>.</p>
+</footer>
+
+</body>
+</html>
