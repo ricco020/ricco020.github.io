@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IP leak test: free Chrome extension, December 2026</title>
+<meta name="description" content="What is my IP, and is it leaking? Free one-click IP leak test for December 2026: a Chrome extension that shows your public IP, WebRTC candidates, DNS resolvers and timezone from the toolbar, plus a web-based test. What an IP leak exposes and what to do if your real IP shows while the VPN is on. Aimed at the queries \"ip leak test\", \"what is my ip\" and \"my ip\"." />
+<link rel="canonical" href="https://ricco020.github.io/ip-leak-test-chrome-extension-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  ol li { margin-bottom: 0.4rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>IP leak test in one click, December 2026</h1>
+<p class="subtitle">"What is my IP?" is the first question when checking a VPN. An IP leak means your real address is visible even though the VPN tunnel is up, which defeats the point. Here is how to test it in one click, and what to do if your real IP shows.</p>
+
+<p><a class="cta" href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">Install VPN Leak Guard on the Chrome Web Store (free)</a>
+<a class="secondary" href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=ip-leak-test-2026">Full IP/WebRTC/DNS leak test on vpnsmith.com (no install)</a>
+<a class="secondary" href="https://www.anonymflow.com/en/blog/dns-leak-test">Web-based DNS + WebRTC leak test</a></p>
+<p class="note">The extension is free, sends no data anywhere (tests run against public APIs only), and its source is public on GitHub. If a leak is found, the VPN link below is an affiliate link: if you subscribe through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>What an IP leak exposes, in 30 seconds</h2>
+<p>Your public IP identifies your network to every site you visit. With a VPN on, the site should only see the VPN exit IP. An IP leak happens when part of the traffic bypasses the tunnel: WebRTC in the browser can publish your local or real IP during ICE negotiation, DNS lookups can escape to the ISP resolver, and some apps ignore the system VPN entirely. The result: the site, an ad network or a WebRTC peer sees where you really are, even with the VPN connected.</p>
+
+<h2>How to test, in one click</h2>
+<ol>
+  <li>Install the free <a href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">VPN Leak Guard extension</a> and click its toolbar icon: one scan reports your public IP as seen by the test servers, the WebRTC candidate addresses your browser exposes, the DNS resolvers that actually answered, and your timezone.</li>
+  <li>Compare the public IP shown with the VPN exit IP your provider publishes. They must match while the VPN is on.</li>
+  <li>No browser handy or you want a second opinion: run the <a href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=ip-leak-test-2026">full leak test on vpnsmith.com</a> or the <a href="https://www.anonymflow.com/en/blog/dns-leak-test">web-based DNS leak test</a>.</li>
+</ol>
+
+<h2>Reading the result</h2>
+<table>
+  <tr><th>What you see</th><th>Meaning</th></tr>
+  <tr><td>Public IP = VPN exit IP</td><td>No IP leak. Expected result with the VPN connected.</td></tr>
+  <tr><td>Public IP = your home IP while VPN is on</td><td>IP leak: traffic bypasses the tunnel. Check WebRTC first (most common), then DNS.</td></tr>
+  <tr><td>WebRTC candidates include your real IP</td><td>WebRTC leak: the browser publishes it during peer negotiation. The extension can block this from its settings.</td></tr>
+  <tr><td>DNS resolvers = your ISP</td><td>DNS leak: domain lookups escape the tunnel. See the <a href="https://ricco020.github.io/dns-leak-test-chrome-extension-2026/">DNS leak test page</a>.</td></tr>
+</table>
+
+<h2>If the test shows a leak</h2>
+<p>First fix: block WebRTC leaks from the extension settings and force DNS over HTTPS to your VPN provider's resolver. Second, the easy option: a full-device VPN app that handles IP, DNS and WebRTC together.</p>
+<p><a class="cta" href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=vpnsmith&aff_sub2=ricco020-hub&aff_sub3=ip-leak-test-2026" rel="sponsored nofollow">Proton VPN: full-device app with a kill switch</a></p>
+<p class="note">Affiliate link, disclosed above: a commission is paid to this site if you subscribe. The free tests and the free extension remain free regardless.</p>
+
+<h2>Why one click beats a manual check</h2>
+<p>Web "what is my IP" pages work once, but an IP leak usually appears after a VPN reconnect, a Wi-Fi change or a browser update, not at the moment you choose to check. A toolbar extension re-runs the same scan every time you click it, which is what actually catches the leak. That is the gap this extension fills; the test methodology is documented on <a href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=ip-leak-test-2026">vpnsmith's IP leak test page</a>.</p>
+
+<footer>
+  <p>Extension source: <a href="https://github.com/ricco020/vpn-leak-guard">github.com/ricco020/vpn-leak-guard</a> (MIT). Page source: <a href="https://github.com/ricco020/ricco020.github.io">github.com/ricco020/ricco020.github.io</a>.</p>
+  <p>Last updated 2026-12-02.</p>
+</footer>
+
+</body>
+</html>
