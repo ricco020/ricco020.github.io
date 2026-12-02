@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Tailscale and what does it cost in December 2026</title>
+<meta name="description" content="Tailscale is a mesh VPN built on WireGuard: install it on each device and they talk to each other over encrypted tunnels, no port forwarding, no central server to manage. What it costs in December 2026 (free Personal plan limits, paid Starter/Personal Pro/Enterprise prices) and when a self-hosted WireGuard on a cheap VPS (dated prices from 5 EUR/mo, read 2026-12-01) is the better deal. Aimed at the queries \"what is tailscale\", \"tailscale funnel\", \"is tailscale free\" and \"tailscale price\"." />
+<link rel="canonical" href="https://ricco020.github.io/what-is-tailscale-cost-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  .warn { background: #fff8e1; border: 1px solid #e0c060; padding: 0.6rem 0.9rem; border-radius: 6px; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a3416; border-color: #6b5d1f; } }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>What is Tailscale, and what does it cost in December 2026</h1>
+<p class="subtitle">Tailscale is a mesh VPN built on WireGuard. You install its client on each device (laptop, phone, server) and every device can reach the others over an encrypted tunnel, wherever they are, with no port forwarding and no VPN server to babysit. Here is what it costs in December 2026, and when self-hosting WireGuard on a cheap VPS is cheaper.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-tailscale-what-vps" rel="sponsored nofollow">Contabo VPS: current offer for a self-hosted WireGuard</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-tailscale-what">Full dated VPS price table (43 offers, open JSON)</a></p>
+<p class="note">Disclosure: the first button is an affiliate link (if you buy through it, this site earns a commission at no extra cost to you). The second leads to our price tracker, whose provider links are affiliate links, disclosed on that page. Tailscale itself has no affiliate program we are enrolled in; the official pricing page is linked below and is a plain link.</p>
+
+<h2>What Tailscale is, in one paragraph</h2>
+<p>Tailscale runs a WireGuard tunnel between your devices and coordinates the keys and addresses through its control plane (login with Google, Microsoft or email). Devices authenticate once, then connect peer-to-peer when possible, relaying through Tailscale's DERP servers only when a direct path is impossible (strict NAT). The result: you can reach your home server, a Raspberry Pi or a VPS by its Tailscale IP from anywhere, as if they were on the same LAN, without opening a single port on your router. Exit nodes let one device route all its traffic through another (for example your home connection).</p>
+
+<h2>Tailscale pricing, December 2026 (official page)</h2>
+<table>
+  <tr><th>Plan</th><th>Price</th><th>What you get</th></tr>
+  <tr><td>Personal (free)</td><td>0 EUR/mo</td><td>Up to 3 users, up to 20 devices, most features for personal use</td></tr>
+  <tr><td>Starter</td><td>about 5 USD/mo per user</td><td>For small teams: more devices, ACLs, subnet routers without a dedicated server</td></tr>
+  <tr><td>Premium / Enterprise</td><td>from about 18 USD/mo per user</td><td>SSO, audit logging, advanced ACLs and compliance features</td></tr>
+</table>
+<p class="note">Plan names and prices change; always check the current numbers on the <a href="https://tailscale.com/pricing">official Tailscale pricing page</a>. The free Personal plan is genuinely usable for a personal setup, which is why "is tailscale free" is a real question: for up to 3 users and 20 devices, yes, it is.</p>
+
+<h2>The self-hosted alternative: WireGuard on a VPS, dated prices read 2026-12-01</h2>
+<p>If you only need a VPN for yourself or a small team, a self-hosted WireGuard server on a 1 vCPU / 1 GB VPS costs about the same as one paid Tailscale seat and gives you full control. Entry prices re-read automatically every day:</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Config</th><th>Price</th><th>Read on</th></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40</td><td>1 vCPU, 2 GB RAM, 40 GB NVMe</td><td>5.80 EUR HT/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb</td><td>1 vCPU, 1 GB RAM, 25 GB NVMe</td><td>5.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Linode</td><td>Nanode 1 GB</td><td>1 vCPU, 1 GB RAM, 25 GB SSD</td><td>5.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Hostinger</td><td>VPS KVM 1</td><td>1 vCPU, 4 GB RAM, 50 GB NVMe</td><td>6.49 USD/mo promo (renewal 11.99 USD/mo)</td><td>2026-12-01</td></tr>
+</table>
+<p class="note">The live table at <a href="https://oracle.hostpilote.com/?src=gh-hub-tailscale-what">oracle.hostpilote.com</a> shows all 43 offers with exact read dates and source APIs. Compare the full options (Tailscale vs Netbird vs self-hosted) on the <a href="https://ricco020.github.io/tailscale-netbird-selfhosted-cost-2026/">mesh VPN cost page</a>.</p>
+
+<div class="warn"><strong>Which one in December 2026?</strong> Tailscale free is the zero-effort answer for up to 3 users and 20 devices: no server, no updates, works behind any NAT. A self-hosted WireGuard VPS at about 5 EUR/mo wins when you want a stable exit node, a dedicated IP, or more than 20 devices without paying per seat. Tailscale costs real money only when a team outgrows the free plan, and then it is priced per user, which a flat VPS fee does not scale with.</div>
+
+<h2>Set up either option</h2>
+<p>For Tailscale, install the client from <a href="https://tailscale.com/download">tailscale.com/download</a> on each device and log in. For self-hosted WireGuard, generate a client config with the free <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">WireGuard config generator</a> and import it in the WireGuard app. The <a href="https://www.vpnsmith.com/en/tools/self-hosted-vpn-cost-calculator">self-hosted VPN cost calculator</a> totals VPS plus devices over 1, 2 or 5 years, and the <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN page</a> ranks entry-level offers.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from public provider APIs (<code>api.vultr.com/v2/plans</code>, <code>api.linode.com/v4/linode/types</code>, <code>api.ovh.com/1.0/order/catalog/public/vps</code>), never copied from a third-party blog, each entry carrying its read date; a daily robot keeps the history at <a href="https://oracle.hostpilote.com/offres.json">oracle.hostpilote.com/offres.json</a>. Tailscale feature and pricing facts come from <a href="https://tailscale.com/">tailscale.com</a> and its <a href="https://tailscale.com/pricing">pricing page</a>; the per-user figures above are marked as approximate because Tailscale revises them.</p>
+
+<footer>
+  <p>Sources: <a href="https://tailscale.com/">tailscale.com</a> / <a href="https://tailscale.com/pricing">pricing</a> and <a href="https://oracle.hostpilote.com/?src=gh-hub-tailscale-what">Oracle Price Watch</a> (VPS prices read 2026-12-01, re-read daily). See also <a href="https://ricco020.github.io/tailscale-netbird-selfhosted-cost-2026/">Tailscale vs Netbird vs self-hosted cost</a>, <a href="https://ricco020.github.io/pivpn-raspberry-pi-vs-vps-cost-2026/">PiVPN on Raspberry Pi vs VPS</a> and <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN, December 2026</a>. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
