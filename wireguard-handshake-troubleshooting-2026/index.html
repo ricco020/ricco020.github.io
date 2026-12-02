@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WireGuard handshake troubleshooting in 2026: why "latest handshake: (none)" and how to fix it</title>
+<meta name="description" content="A missing handshake means the server never received or accepted a valid packet. Systematic checklist: server actually running, UDP 51820 open on the VPS firewall, endpoint and port correct, PublicKey match, clock sync (replay protection), MTU. Plus dated entry VPS prices. Prices read 2026-12-02, re-read daily. Aimed at \"wireguard handshake troubleshooting\", \"wireguard handshake failed\" and \"wireguard no handshake\"." />
+<link rel="canonical" href="https://ricco020.github.io/wireguard-handshake-troubleshooting-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  ol li, ul li { margin-bottom: 0.4rem; }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>WireGuard handshake troubleshooting: fixing "latest handshake: (none)"</h1>
+<p class="subtitle">A handshake is the first authenticated packet exchange between client and server. If the client shows no latest handshake, the server never received or accepted a packet. Work the checklist below in order; the first three causes explain the large majority of cases. The server side needs a VPS with a public IP and an open UDP port; dated entry prices below.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-wg-handshake" rel="sponsored nofollow">Rent the VPS your WireGuard server runs on (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-wg-handshake">Full dated VPS price table (43 offers, open JSON)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>Managing several peers across several servers?</h2>
+<p>If you edit wg0.conf files by hand on the server and distribute them by hand, that does not scale. <a href="https://wg.vpnsmith.com/signup?ref=gh-hub-wg-handshake">WireGuard Manager</a> manages servers and peers for you (automatic IP assignment, server-side generated keys, QR codes, .conf downloads): free tier of 1 server and 3 peers, Pro at 9 EUR/month for unlimited.</p>
+<p><a class="cta" href="https://wg.vpnsmith.com/signup?ref=gh-hub-wg-handshake">Create a free WireGuard Manager account</a></p>
+
+<h2>Checklist, in order</h2>
+<ol>
+  <li><strong>Is the server actually running?</strong> On the VPS: <code>sudo wg show</code> must list the interface (wg0) with a listening port and the peers. If not, start it: <code>sudo wg-quick up wg0</code> or <code>sudo systemctl enable --now wg-quick@wg0</code>.</li>
+  <li><strong>Is UDP 51820 open on the VPS firewall?</strong> <code>sudo ufw allow 51820/udp</code> (or the ListenPort you set), then <code>sudo ufw status</code>. Also check the provider's cloud firewall (security group) allows UDP 51820 inbound.</li>
+  <li><strong>Is the Endpoint correct in the client config?</strong> It must be the public IP (or domain) of the VPS and the right UDP port, e.g. <code>Endpoint = 203.0.113.10:51820</code>. A typo here sends packets to the wrong place.</li>
+  <li><strong>Do the keys match?</strong> The client's <code>[Peer] PublicKey</code> must equal the server's interface public key (<code>sudo wg show wg0 public-key</code>), and the server's peer entry must equal the client's public key. Regenerate both sides from the same generator if unsure.</li>
+  <li><strong>Is the clock in sync on both sides?</strong> WireGuard has replay protection: if either clock is off by more than about 2 minutes, handshakes are silently rejected. <code>timedatectl status</code> on the VPS, NTP on the phone (Settings, General, Date and Time, Set Automatically).</li>
+  <li><strong>Is a NAT or CGNAT in the path?</strong> On a home server, forward UDP 51820 on the router; behind carrier-grade NAT port forwarding is impossible, use a VPS instead (see <a href="https://ricco020.github.io/wireguard-behind-cgnat-2026/">WireGuard behind CGNAT</a>).</li>
+  <li><strong>Is MTU dropping large packets?</strong> If small pings pass but the tunnel stalls on load, the MTU is too high for the path: set <code>MTU = 1280</code> in the client <code>[Interface]</code> and retest (see the <a href="https://ricco020.github.io/wireguard-mtu-calculator/">MTU calculator</a>).</li>
+  <li><strong>Watch packets live:</strong> on the VPS run <code>sudo tcpdump -ni any udp port 51820</code> while activating the client. Incoming packets but no handshake = key mismatch or clock skew. No packets at all = firewall, wrong endpoint, or NAT.</li>
+</ol>
+
+<h2>Cost of the server side in December 2026</h2>
+<p>Entry-level VPS prices read on 2026-12-02 from provider pages or public APIs (re-read daily by a robot):</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40 (1 vCPU, 2 GB RAM, 40 GB)</td><td>5.80 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Hetzner</td><td>Cloud server, Regular Performance line</td><td>from 5.49 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Linode</td><td>Nanode 1GB (1 vCPU, 1 GB RAM, 25 GB)</td><td>5.00 USD/mo</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb</td><td>5.00 USD/mo</td></tr>
+</table>
+<p class="note">Prices as read on 2026-12-02; the live, dated table with all 43 offers and the daily history is on <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-handshake">oracle.hostpilote.com</a> (<a href="https://oracle.hostpilote.com/offres.json">offres.json</a>).</p>
+
+<h2>Where to start</h2>
+<p>Generate matched server and peer configs with the <a href="https://ricco020.github.io/wireguard-config-generator/">free WireGuard config generator</a>, install on the VPS, then debug with this checklist and the <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">vpnsmith /check tool</a>. Related reads: <a href="https://ricco020.github.io/wireguard-port-51820-blocked-2026/">UDP 51820 blocked</a>, <a href="https://ricco020.github.io/wireguard-persistentkeepalive-2026/">PersistentKeepalive = 25</a>, <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN</a>.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from provider pages or public APIs, never copied from a third-party blog, and each entry carries its read date. Troubleshooting steps reflect the official WireGuard documentation (wireguard.com) and the wg-quick/wg semantics, not benchmarks run by this site.</p>
+
+<footer>
+  <p>Sources: <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-handshake">Oracle Price Watch</a> (VPS prices read 2026-12-02, re-read daily), <a href="https://www.wireguard.com/">wireguard.com</a>, and the official VPS offer via the affiliate button above. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
