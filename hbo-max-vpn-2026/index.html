@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HBO Max not working with VPN in December 2026: why it happens, and the leak test that tells you if your VPN is detectable</title>
+<meta name="description" content="Why HBO Max shows a VPN or proxy error in December 2026 (IP blocklists plus leak detection), what the terms say, and how to run a one-click IP/WebRTC/DNS leak test to know whether your VPN is detectable. Aimed at the queries \"hbo max vpn not working\", \"hbo not working with vpn\" and \"hbo max vpn block\"." />
+<link rel="canonical" href="https://ricco020.github.io/hbo-max-vpn-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  ol li { margin-bottom: 0.4rem; }
+  .warn { border-left: 3px solid #b26a00; padding: 0.4rem 0.8rem; background: rgba(178,106,0,0.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>HBO Max not working with VPN in December 2026: why it happens and how to know if your VPN is detectable</h1>
+<p class="subtitle">People searching \"hbo max vpn not working\" usually see a \"we can't verify you're not using a VPN or proxy\" style error. Here is the honest picture as of 2026-12-02, plus the one-click leak test that tells you whether your VPN gives away your real IP.</p>
+
+<p><a class="cta" href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">Install VPN Leak Guard on the Chrome Web Store (free)</a>
+<a class="secondary" href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=hbo-max-vpn-2026">Full IP/WebRTC/DNS leak test on vpnsmith.com (no install)</a>
+<a class="secondary" href="https://www.anonymflow.com/en/blog/hbo-max-vpn-not-working">Our longer HBO Max VPN analysis on anonymflow.com (EN)</a></p>
+<p class="note">The extension is free and sends no data anywhere (tests run against public APIs only); its source is public on GitHub. One of the offers below is an affiliate link, disclosed where it appears: if you subscribe through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>The honest answer first</h2>
+<p class="warn"><strong>Using a VPN to watch HBO Max from another region breaches the service's terms of use</strong>, and HBO Max actively detects and blocks VPN traffic. This page does not encourage that. What it does cover: streaming services also block VPNs because many of them leak the user's real IP, and a leaking VPN is detectable in seconds. If you use a VPN for privacy, the leak test below is the useful part.</p>
+
+<h2>Why HBO Max blocks VPNs</h2>
+<table>
+  <tr><th>Detection method</th><th>What it catches</th></tr>
+  <tr><td>IP blocklists</td><td>Known datacenter and VPN exit IP ranges are pre-blocked; most commercial VPNs rotate through them.</td></tr>
+  <tr><td>IP leak detection</td><td>If your real home IP appears alongside the VPN IP (WebRTC or DNS leak), the mismatch is an instant flag.</td></tr>
+  <tr><td>DNS resolver check</td><td>If your ISP's DNS servers answer while the VPN is on, lookups escape the tunnel and reveal you.</td></tr>
+  <tr><td>Traffic fingerprinting</td><td>Some VPN protocols and handshake patterns are recognizable even on clean IPs.</td></tr>
+</table>
+
+<h2>Leak-test your VPN before blaming HBO Max</h2>
+<ol>
+  <li>Connect the VPN, open HBO Max (or any site), then click the <a href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">VPN Leak Guard toolbar icon</a>: one scan reports the public IP as seen by the test servers, the WebRTC candidate addresses your browser exposes, and the DNS resolvers that actually answered.</li>
+  <li>Compare the public IP shown with the VPN exit IP. They must match while the VPN is connected.</li>
+  <li>If WebRTC candidates include your real IP, the browser is publishing it during peer negotiation; the extension can block this from its settings.</li>
+  <li>Re-run after every reconnect or Wi-Fi change: leaks often appear then. See <a href="https://ricco020.github.io/ip-leak-test-chrome-extension-2026/">IP leak test</a> and <a href="https://ricco020.github.io/dns-leak-test-chrome-extension-2026/">DNS leak test</a> pages for what each failure means.</li>
+  <li>Second opinion without installing anything: the <a href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=hbo-max-vpn-2026">full leak test on vpnsmith.com</a>.</li>
+</ol>
+
+<h2>A paid VPN worth considering (disclosed affiliate link)</h2>
+<table>
+  <tr><th>Offer</th><th>Price read 2026-12-01</th><th>Link</th></tr>
+  <tr><td>Proton VPN Plus</td><td>53.88 USD for the first 12 months (9.99 USD/mo billed monthly)</td><td><a href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=vpnsmith&aff_sub2=ricco020-hub&aff_sub3=hbo-max-vpn-2026" rel="sponsored nofollow">Proton VPN (affiliate link)</a></td></tr>
+</table>
+<p class="note">Affiliate link, disclosed: a commission is paid to this site if you subscribe through it, at no extra cost to you. Source: protonvpn.com/pricing, read 2026-12-01. This page is not affiliated with HBO Max; the name HBO Max belongs to its owner and is used only to answer the search query.</p>
+
+<h2>Reading the result of your leak test</h2>
+<table>
+  <tr><th>What you see</th><th>Meaning</th></tr>
+  <tr><td>Public IP = VPN exit IP</td><td>No leak. Expected result while the VPN is connected.</td></tr>
+  <tr><td>Public IP = your home IP while VPN is on</td><td>IP leak: traffic bypasses the tunnel. Check WebRTC first, then DNS.</td></tr>
+  <tr><td>WebRTC candidates include your real IP</td><td>WebRTC leak: the browser publishes it during peer negotiation. The extension can block this from its settings.</td></tr>
+  <tr><td>DNS resolvers = your ISP</td><td>DNS leak: lookups escape the tunnel.</td></tr>
+</table>
+
+<footer>
+  <p>Extension source: <a href="https://github.com/ricco020/vpn-leak-guard">github.com/ricco020/vpn-leak-guard</a> (MIT). Page source: <a href="https://github.com/ricco020/ricco020.github.io">github.com/ricco020/ricco020.github.io</a>.</p>
+  <p>Last updated 2026-12-02.</p>
+</footer>
+
+</body>
+</html>
