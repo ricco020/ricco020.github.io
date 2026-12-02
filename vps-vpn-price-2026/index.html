@@ -50,6 +50,9 @@
   <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-2gb</td><td>1 vCPU, 2 GB RAM, 55 GB NVMe</td><td>10.00 USD/mo</td><td>2026-12-01</td></tr>
 </table>
 <p class="note">Promo prices are flagged with their renewal price. The live table at <a href="https://oracle.hostpilote.com/?src=gh-hub-vps-vpn">oracle.hostpilote.com</a> shows all 43 offers with the exact read date, the source URL or API endpoint for each price, and the price history. Some links on that page are affiliate links, disclosed on the page.</p>
+<h2>Manage the WireGuard configs on those servers</h2>
+<p>Once you run a VPN on one of these VPS, editing <code>.conf</code> files by hand becomes the bottleneck: key pairs, IP allocation, QR codes, rotations. <a href="https://wg.vpnsmith.com/signup?ref=gh-hub-wg-vps-price">WireGuard Manager</a> does this hosted for you: multiple servers, peers with automatic IP assignment, keys generated server-side and encrypted at rest, one-click .conf downloads and QR codes. Free tier: 1 server, 3 peers. Pro (unlimited servers and peers) is 9 EUR/month.</p>
+<p><a class="cta" href="https://wg.vpnsmith.com/signup?ref=gh-hub-wg-vps-price">Create a free WireGuard Manager account</a></p>
 
 <h2>What a VPN VPS actually needs</h2>
 <p>A WireGuard server is light: 1 vCPU and 1 GB RAM handle several concurrent clients. The real constraints are <strong>monthly traffic</strong> (many entry plans cap at 1 to 2 TB, which is usually enough for a personal VPN) and a <strong>clean IP reputation</strong>, since some services block known datacenter ranges. Check the traffic allowance before buying, not just the price.</p>
