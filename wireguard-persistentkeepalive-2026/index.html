@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WireGuard PersistentKeepalive = 25 in 2026: what it fixes, when you need it, real cost</title>
+<meta name="description" content="What PersistentKeepalive = 25 actually does in WireGuard (NAT and firewall state keepalive every 25 seconds), when you need it and when you do not, plus the dated entry VPS prices to run the tunnel. Prices read 2026-12-01, re-read daily. Aimed at \"wireguard persistentkeepalive = 25\", \"wireguard keepalive\" and \"wireguard nat timeout\"." />
+<link rel="canonical" href="https://ricco020.github.io/wireguard-persistentkeepalive-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>WireGuard PersistentKeepalive = 25: what it fixes and when you actually need it</h1>
+<p class="subtitle">The one line in your <code>[Peer]</code> section that keeps a tunnel alive through NAT, and the real monthly cost of the VPS it runs on. VPS prices below are dated and re-read automatically every day.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-wg-keepalive" rel="sponsored nofollow">Rent the VPS your WireGuard server runs on (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-wg-keepalive">Full dated VPS price table (43 offers, open JSON)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>What PersistentKeepalive does</h2>
+<p>WireGuard is silent when there is nothing to send. Most NATs and stateful firewalls drop an idle mapping after about 30 seconds, after which the peer can no longer reach you back and the tunnel looks dead until traffic restarts it. <code>PersistentKeepalive = 25</code> in the <code>[Peer]</code> section makes WireGuard send an empty authenticated packet every 25 seconds, keeping the NAT mapping open in both directions.</p>
+
+<h2>When you need it, when you do not</h2>
+<table>
+  <tr><th>Situation</th><th>Set PersistentKeepalive = 25?</th></tr>
+  <tr><td>Peer behind a home or mobile NAT, server has a public IP</td><td><strong>Yes</strong>, on the server side entry for that peer</td></tr>
+  <tr><td>Both peers have public IPs (two VPS)</td><td>No, useless overhead</td></tr>
+  <tr><td>Peer behind CGNAT (carrier NAT)</td><td>Keepalive alone does not help; you need a relay or a VPN like Tailscale/Netbird</td></tr>
+  <tr><td>Always-on LAN peer</td><td>No</td></tr>
+</table>
+
+<h2>Cost of the server in December 2026</h2>
+<p>Entry-level VPS prices read on 2026-12-01 from provider pages or public APIs (re-read daily by a robot):</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40 (1 vCPU, 2 GB RAM, 40 GB)</td><td>5.80 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Hetzner</td><td>Cloud server, Regular Performance line</td><td>from 5.49 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Linode</td><td>Nanode 1GB (1 vCPU, 1 GB RAM, 25 GB)</td><td>5.00 USD/mo</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb</td><td>5.00 USD/mo</td></tr>
+</table>
+<p class="note">Prices as read on 2026-12-01; the live, dated table with all 43 offers and the daily history is on <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-keepalive">oracle.hostpilote.com</a> (<a href="https://oracle.hostpilote.com/offres.json">offres.json</a>).</p>
+
+<h2>Where to start</h2>
+<p>Generate the server and peer configs with the <a href="https://ricco020.github.io/wireguard-config-generator/">WireGuard config generator</a> (it sets keepalive only where needed), then check the tunnel with the <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">vpnsmith tool pages</a> (MTU calculator, AllowedIPs checker). Related reads: <a href="https://ricco020.github.io/self-hosted-vpn-comparison-2026/">self-hosted VPN comparison 2026</a>, <a href="https://ricco020.github.io/masque-vs-wireguard-2026/">MASQUE vs WireGuard</a>, <a href="https://ricco020.github.io/wireguard-preshared-key-2026/">WireGuard preshared key</a>, <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN</a>.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from provider pages or public APIs, never copied from a third-party blog, and each entry carries its read date. Protocol behavior claims (NAT timeout, keepalive semantics) reflect the documented design of WireGuard (wireguard.com), not benchmarks run by this site.</p>
+
+<footer>
+  <p>Sources: <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-keepalive">Oracle Price Watch</a> (VPS prices read 2026-12-01, re-read daily), <a href="https://www.wireguard.com/">wireguard.com</a>, and the official VPS offer via the affiliate button above. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
