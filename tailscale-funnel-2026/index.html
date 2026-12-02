@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tailscale Funnel in 2026: what it does, free-tier limits, self-hosted alternative</title>
+<meta name="description" content="Tailscale Funnel exposes a local service to the public internet through your node. In December 2026: what Funnel does, how it differs from an exit node, what the free Personal plan allows, and the cost of doing the same on your own WireGuard VPS with prices read 2026-12-01. Aimed at the queries \"tailscale funnel\", \"tailscale funnel vs exit node\" and \"tailscale expose local service\"." />
+<link rel="canonical" href="https://ricco020.github.io/tailscale-funnel-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Tailscale Funnel in December 2026: public sharing vs exit node, and the self-hosted route</h1>
+<p class="subtitle">Funnel turns one node into a public HTTPS endpoint for a local service. Exit node routes all your traffic. They are different tools, and the free plan treats them differently. Here is the honest comparison, plus what self-hosting the same thing costs.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-tailscale-funnel" rel="sponsored nofollow">Rent the VPS to self-host WireGuard (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/">Compare 43 dated VPS and hosting prices (Oracle Price Watch)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you. VPS prices below were read on 2026-12-01 from the providers' public pages and are re-checked daily on Oracle Price Watch.</p>
+
+<h2>Funnel vs exit node: the two directions of traffic</h2>
+<table>
+  <tr><th></th><th>Tailscale Funnel</th><th>Exit node</th><th>Self-hosted WireGuard VPS</th></tr>
+  <tr><td>Direction</td><td>Inbound: the public internet reaches one service on your node over HTTPS</td><td>Outbound: all your traffic leaves through the node</td><td>Both, you configure it</td></tr>
+  <tr><td>Typical use</td><td>Share a local dashboard, webhook endpoint, demo</td><td>Change your apparent location, secure public WiFi</td><td>Any of the above, dedicated IP</td></tr>
+  <tr><td>Free tier (Personal)</td><td>Funnel is available but limited; check <a href="https://tailscale.com/pricing">current limits</a></td><td>Limited on free; more on paid plans</td><td>Unlimited peers and uses</td></tr>
+  <tr><td>Cost</td><td>0 within the caps</td><td>0 within the caps</td><td>from 4.54 USD/mo (see table)</td></tr>
+</table>
+
+<h2>When to leave Tailscale for your own VPS</h2>
+<p>When you need a stable public endpoint with a dedicated IP, several exposed services, or no dependency on a third-party control plane: a 2 GB VPS runs WireGuard plus a reverse proxy for everything Funnel does, and you keep the logs.</p>
+
+<h2>Real self-hosting cost, prices read 2026-12-01</h2>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th></tr>
+  <tr><td>OVHcloud</td><td>VPS-1 (1 vCPU, 2 GB)</td><td>4.54 USD/mo</td></tr>
+  <tr><td>Linode</td><td>Nanode 1 GB</td><td>5.00 USD/mo</td></tr>
+  <tr><td>Vultr</td><td>vc2-1c-1gb</td><td>5.00 USD/mo</td></tr>
+  <tr><td>OVHcloud</td><td>Value 1-2-40</td><td>5.80 EUR/mo excl. VAT</td></tr>
+  <tr><td>Hetzner</td><td>Regular Performance (from)</td><td>5.49 EUR/mo excl. VAT</td></tr>
+</table>
+<p class="note">Prices read 2026-12-01; promo prices renew higher. Full dated table, re-read daily: <a href="https://oracle.hostpilote.com/">Oracle Price Watch</a>.</p>
+
+<p>Related: <a href="https://ricco020.github.io/is-tailscale-free-2026/">is Tailscale free in 2026</a>, <a href="https://ricco020.github.io/what-is-tailscale-cost-2026/">what Tailscale costs</a>, <a href="https://ricco020.github.io/tailscale-netbird-selfhosted-cost-2026/">Tailscale vs Netbird vs self-hosted</a>, <a href="https://ricco020.github.io/wireguard-docker-2026/">WireGuard in Docker</a>.</p>
+
+<footer>
+  <p>Part of the <a href="https://ricco020.github.io/">ricco020.github.io</a> tool hub. Affiliate links disclosed above.</p>
+  <p>Last updated 2026-12-02.</p>
+</footer>
+
+</body>
+</html>
