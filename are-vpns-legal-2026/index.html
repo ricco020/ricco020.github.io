@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Are VPNs legal in 2026? Country-by-country answer, and how to check yours</title>
+<meta name="description" content="Are VPNs legal in December 2026? Short answer: yes in most countries, restricted or blocked in a handful. Country table (legal / regulated / blocked) as of 2026-12-02, what \"restricted\" actually means in practice, and the one-click leak test to run if you use a VPN for privacy. Aimed at the queries \"are vpns legal\", \"is vpn legal\" and \"vpn legal by country\"." />
+<link rel="canonical" href="https://ricco020.github.io/are-vpns-legal-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  ol li { margin-bottom: 0.4rem; }
+  .legal-ok { color: #1a7f37; font-weight: 600; }
+  .legal-reg { color: #b26a00; font-weight: 600; }
+  .legal-no { color: #b3261e; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Are VPNs legal in 2026? The short answer: in most countries, yes</h1>
+<p class="subtitle">People searching \"are vpns legal\" usually want one thing: a straight answer for their own country. Here it is, as a snapshot read on 2026-12-02. Laws change and this page is general information, not legal advice: always confirm with an official source in your country before relying on it.</p>
+
+<p><a class="cta" href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">Install VPN Leak Guard on the Chrome Web Store (free)</a>
+<a class="secondary" href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=are-vpns-legal-2026">Full IP/WebRTC/DNS leak test on vpnsmith.com (no install)</a>
+<a class="secondary" href="https://www.anonymflow.com/en/blog/are-vpns-legal">Our longer \"are VPNs legal\" guide on anonymflow.com</a></p>
+<p class="note">The extension is free and sends no data anywhere (tests run against public APIs only); its source is public on GitHub. One of the offers below is an affiliate link, disclosed where it appears: if you subscribe through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>The 2026 snapshot by country</h2>
+<table>
+  <tr><th>Status</th><th>Countries (examples, not exhaustive)</th><th>What it means in practice</th></tr>
+  <tr><td class="legal-ok">Legal</td><td>USA, Canada, UK, France, Germany, Spain, Italy, Netherlands, Sweden, Japan, South Korea, Australia, New Zealand, Brazil, Mexico, India, South Africa, Argentina, Chile, and most of the EU and the Americas</td><td>You can subscribe and use a VPN freely. Using a VPN does not make illegal activity legal: fraud, piracy or attacks committed through a VPN are still prosecuted.</td></tr>
+  <tr><td class="legal-reg">Restricted / regulated</td><td>China (only government-approved VPNs; unauthorized services blocked and fines possible), Russia (unapproved VPN services blocked, advertising them banned), Iran (only state-licensed VPNs), UAE (legal, but using one to reach blocked content or commit a crime is penalized), Turkey (some services and protocols intermittently blocked), Belarus (anonymizing services restricted under counter-extremism rules), Egypt (using a VPN to access officially blocked content is penalized), Oman and Bahrain (only licensed providers)</td><td>Often the law does not ban the tool but bans what you do with it, or requires a licensed provider. Penalties usually target the misuse, not the mere install. Rules here change fast and enforcement varies; check the current official text.</td></tr>
+  <tr><td class="legal-no">Blocked or effectively banned</td><td>North Korea, Turkmenistan (internet heavily controlled, VPN use effectively impossible and dangerous), Iraq (periodic shutdowns and blocking)</td><td>Do not rely on a VPN there. Assume traffic is monitored; the legal and personal risk is on you.</td></tr>
+</table>
+<p class="note">Snapshot read 2026-12-02 from public legal and press sources; not exhaustive and not legal advice. If your country is not listed, the default in most democracies is \"legal\". For the current text, check your government or regulator site (for example the UK Home Office guidance, or the EU's official journal for member states).</p>
+
+<h2>Why people ask: the two things a VPN does and does not do</h2>
+<ul>
+  <li><strong>Legal does not mean anonymous.</strong> In a country where VPNs are legal, your ISP can still see that you use one, and the VPN provider sees your traffic unless it is genuinely no-logs and audited.</li>
+  <li><strong>A VPN does not make you untraceable.</strong> A misconfigured tunnel leaks your real IP anyway: WebRTC candidates, DNS resolvers outside the tunnel, or a drop that silently falls back to your home connection. That is why the leak test below matters more than the brand.</li>
+</ul>
+
+<h2>If you use a VPN: leak-test it once a week</h2>
+<ol>
+  <li>Connect the VPN, then click the <a href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">VPN Leak Guard toolbar icon</a>: one scan reports the public IP as seen by the test servers, the WebRTC candidate addresses your browser exposes, and the DNS resolvers that actually answered.</li>
+  <li>Compare the public IP shown with the VPN exit IP. They must match while the VPN is connected.</li>
+  <li>Re-run after every reconnect or Wi-Fi change. See <a href="https://ricco020.github.io/ip-leak-test-chrome-extension-2026/">IP leak test</a> and <a href="https://ricco020.github.io/dns-leak-test-chrome-extension-2026/">DNS leak test</a> pages for what each failure means.</li>
+  <li>Second opinion without installing anything: the <a href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=are-vpns-legal-2026">full leak test on vpnsmith.com</a>.</li>
+</ol>
+
+<h2>A paid VPN worth considering (disclosed affiliate link)</h2>
+<p>If you are picking a provider in a country where VPNs are legal, here is one option with a current price read from its pricing page on 2026-12-01; the full dated comparison of VPN and VPS offers is on <a href="https://oracle.hostpilote.com/">Oracle Price Watch</a>:</p>
+<table>
+  <tr><th>Offer</th><th>Price read 2026-12-01</th><th>Link</th></tr>
+  <tr><td>Proton VPN Plus</td><td>53.88 USD for the first 12 months (9.99 USD/mo billed monthly)</td><td><a href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=vpnsmith&aff_sub2=ricco020-hub&aff_sub3=are-vpns-legal-2026" rel="sponsored nofollow">Proton VPN (affiliate link)</a></td></tr>
+</table>
+<p class="note">Affiliate link, disclosed: a commission is paid to this site if you subscribe through it, at no extra cost to you. Source: protonvpn.com/pricing, read 2026-12-01. This page is not affiliated with any government or regulator; country names are used only to answer the search query.</p>
+
+<h2>Reading the result of your leak test</h2>
+<table>
+  <tr><th>What you see</th><th>Meaning</th></tr>
+  <tr><td>Public IP = VPN exit IP</td><td>No leak. Expected result while the VPN is connected.</td></tr>
+  <tr><td>Public IP = your home IP while VPN is on</td><td>IP leak: traffic bypasses the tunnel. Check WebRTC first, then DNS.</td></tr>
+  <tr><td>WebRTC candidates include your real IP</td><td>WebRTC leak: the browser publishes it during peer negotiation. The extension can block this from its settings.</td></tr>
+  <tr><td>DNS resolvers = your ISP</td><td>DNS leak: lookups escape the tunnel.</td></tr>
+</table>
+
+<footer>
+  <p>Extension source: <a href="https://github.com/ricco020/vpn-leak-guard">github.com/ricco020/vpn-leak-guard</a> (MIT). Page source: <a href="https://github.com/ricco020/ricco020.github.io">github.com/ricco020/ricco020.github.io</a>.</p>
+  <p>Legal snapshot read 2026-12-02. Last updated 2026-12-02.</p>
+</footer>
+
+</body>
+</html>
