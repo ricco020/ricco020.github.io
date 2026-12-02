@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PiVPN on Raspberry Pi vs VPS self-hosted VPN, December 2026: real cost</title>
+<meta name="description" content="PiVPN is a free WireGuard/OpenVPN installer for Raspberry Pi, but the Pi itself costs money and exposes your home IP. Real 2026 cost of PiVPN on a Raspberry Pi vs a self-hosted WireGuard VPN on a cheap VPS (dated entry prices read 2026-12-01: from 5 EUR/mo), with an affiliate link to a VPS offer. Aimed at the queries \"pivpn\", \"pivpn wireguard\", \"raspberry pi vpn 2026\" and \"pivpn vs wireguard\"." />
+<link rel="canonical" href="https://ricco020.github.io/pivpn-raspberry-pi-vs-vps-cost-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  .warn { background: #fff8e1; border: 1px solid #e0c060; padding: 0.6rem 0.9rem; border-radius: 6px; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a3416; border-color: #6b5d1f; } }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>PiVPN on a Raspberry Pi vs a VPS self-hosted VPN, December 2026</h1>
+<p class="subtitle">PiVPN is a free installer that turns a Raspberry Pi into a WireGuard or OpenVPN server. The software costs nothing, but the hardware does, and a home server has trade-offs a VPS does not. Here is the real cost comparison for 2026, with dated entry-level VPS prices.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-pivpn-vps" rel="sponsored nofollow">Contabo VPS: current offer for a self-hosted VPN</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-pivpn">Full dated price table (43 offers, open JSON)</a></p>
+<p class="note">Disclosure: the first button is an affiliate link (if you buy through it, this site earns a commission at no extra cost to you). The second leads to our price tracker, whose provider links are affiliate links, disclosed on that page. PiVPN itself (<a href="https://pivpn.io/">pivpn.io</a>) is free and open source, and this page is not affiliated with the PiVPN project.</p>
+
+<h2>What PiVPN actually costs in 2026</h2>
+<table>
+  <tr><th>Item</th><th>Cost</th><th>Note</th></tr>
+  <tr><td>PiVPN software</td><td>0 EUR</td><td>Free, open source installer for WireGuard/OpenVPN</td></tr>
+  <tr><td>Raspberry Pi 4 (4 GB) or Pi 5</td><td>about 60 to 90 EUR one-off</td><td>Plus case, power supply, SD card or SSD: roughly 80 to 110 EUR total</td></tr>
+  <tr><td>Electricity (about 3 to 5 W)</td><td>about 8 to 15 EUR/year</td><td>At 0.30 EUR/kWh, running 24/7</td></tr>
+  <tr><td>Home internet upload speed</td><td>limited by your ISP</td><td>Often 10 to 50 Mbit/s upstream, which caps your VPN speed</td></tr>
+  <tr><td>Exposed home IP</td><td>risk, not a price</td><td>Port forwarding on your router makes your home IP visible to the VPN endpoint</td></tr>
+</table>
+
+<h2>The alternative: WireGuard on a cheap VPS, dated prices read 2026-12-01</h2>
+<p>A 1 vCPU / 1 GB VPS is enough for a personal WireGuard server with PiVPN's manual equivalent (<code>wireguard</code> install script) or any config generator. Entry prices re-read automatically every day:</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Config</th><th>Price</th><th>Read on</th></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40</td><td>1 vCPU, 2 GB RAM, 40 GB NVMe</td><td>5.80 EUR HT/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb</td><td>1 vCPU, 1 GB RAM, 25 GB NVMe</td><td>5.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Linode</td><td>Nanode 1 GB</td><td>1 vCPU, 1 GB RAM, 25 GB SSD</td><td>5.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Hostinger</td><td>VPS KVM 1</td><td>1 vCPU, 4 GB RAM, 50 GB NVMe</td><td>6.49 USD/mo promo (renewal 11.99 USD/mo)</td><td>2026-12-01</td></tr>
+  <tr><td>OVHcloud</td><td>VPS Essential 2-4-40</td><td>2 vCPU, 4 GB RAM, 40 GB NVMe</td><td>11.30 EUR HT/mo</td><td>2026-12-01</td></tr>
+</table>
+<p class="note">Promo prices are flagged with their renewal price, because the renewal is what you actually pay from year two. The live table at <a href="https://oracle.hostpilote.com/?src=gh-hub-pivpn">oracle.hostpilote.com</a> shows all 43 offers with the exact read date and the source URL or API endpoint for each price, plus the daily price history.</p>
+
+<div class="warn"><strong>PiVPN at home vs VPS, the honest summary:</strong> PiVPN is free and works well for a home network, but you pay about 80 to 110 EUR upfront for the Pi, your VPN speed is capped by your home upload, and your home IP is the public endpoint of the tunnel. A 5 EUR/mo VPS gives you a dedicated IP in a datacenter, full bandwidth, and no open port on your router. Over 2 years, the VPS costs about 120 EUR against about 100 EUR for the Pi plus electricity, so the deciding factors are upload speed and privacy of your home IP, not the sticker price.</div>
+
+<h2>Set up WireGuard either way</h2>
+<p>On a VPS, generate a client config with the free <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">WireGuard config generator</a> on vpnsmith.com, then import it in the WireGuard app on phone or laptop. The same <a href="https://www.vpnsmith.com/en/tools/self-hosted-vpn-cost-calculator">self-hosted VPN cost calculator</a> totals VPS plus client devices over 1, 2 or 5 years. Compare entry VPS prices on the <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN page</a> and mesh alternatives (Tailscale, Netbird) on the <a href="https://ricco020.github.io/tailscale-netbird-selfhosted-cost-2026/">mesh VPN cost page</a>.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from public provider APIs (<code>api.vultr.com/v2/plans</code>, <code>api.linode.com/v4/linode/types</code>, <code>api.ovh.com/1.0/order/catalog/public/vps</code>), never copied from a third-party blog, and each entry carries its read date. A daily robot re-reads every offer and keeps the history; the machine-readable feed is <a href="https://oracle.hostpilote.com/offres.json">oracle.hostpilote.com/offres.json</a>. PiVPN facts (free, open source, Raspberry Pi installer) come from <a href="https://pivpn.io/">pivpn.io</a>; hardware and electricity ranges are typical 2026 retail values, marked as approximations above.</p>
+
+<footer>
+  <p>Sources: <a href="https://pivpn.io/">pivpn.io</a> and <a href="https://oracle.hostpilote.com/?src=gh-hub-pivpn">Oracle Price Watch</a> (VPS prices read 2026-12-01, re-read daily). See also <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN, December 2026</a>, <a href="https://ricco020.github.io/contabo-vps-price-2026/">Contabo VPS price December 2026</a> and <a href="https://ricco020.github.io/hetzner-cloud-vps-price-2026/">Hetzner Cloud VPS price December 2026</a>. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
