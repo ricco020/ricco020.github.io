@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WireGuard behind CGNAT in 2026: why port forwarding fails and what actually works</title>
+<meta name="description" content="WireGuard behind CGNAT in December 2026: why your ISP's carrier-grade NAT blocks inbound UDP 51820, why DMZ and UPnP cannot fix it, and the three setups that actually work, with dated entry-level VPS prices read 2026-12-01. Aimed at the queries \"wireguard behind cgnat\", \"cgnat vpn port forwarding\" and \"wireguard cgnat fix\"." />
+<link rel="canonical" href="https://ricco020.github.io/wireguard-behind-cgnat-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  pre { background: #f0f0f0; padding: 0.8rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>WireGuard behind CGNAT, December 2026: why inbound ports fail and what works</h1>
+<p class="subtitle">If your ISP puts you behind carrier-grade NAT, your router's port-forwarding page is useless for WireGuard: no inbound UDP ever reaches your box. Here is how to confirm it and the three setups that actually work.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-wg-cgnat" rel="sponsored nofollow">Rent the VPS your WireGuard server runs on (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/">Compare 43 dated VPS and hosting prices (Oracle Price Watch)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you. VPS prices below were read on 2026-12-01 from the providers' public pages and are re-checked daily on Oracle Price Watch.</p>
+
+<h2>How to confirm you are behind CGNAT</h2>
+<p>Compare the WAN IP your router reports with the public IP a "what is my IP" site shows from the same connection. If they differ, you are behind CGNAT. Typical CGNAT ranges on the WAN side: 100.64.0.0/10. Another sign: <code>UPnP</code> and <code>DMZ</code> in your router UI succeed, yet <code>wg show</code> on a peer never completes a handshake from outside.</p>
+
+<h2>Why port forwarding cannot fix it</h2>
+<p>Port forwarding only works when your router holds a public IPv4 (or a dedicated IPv6 prefix). Behind CGNAT your address is shared with other customers of the ISP, so the ISP's own NAT has no rule mapping an inbound port to you. No setting on your router changes that.</p>
+
+<h2>The three setups that actually work</h2>
+<table>
+  <tr><th>Setup</th><th>How</th><th>Cost</th><th>Caveat</th></tr>
+  <tr><td>WireGuard server on a VPS</td><td>Rent a small VPS with a public IP, run <code>wg-quick up wg0</code> there, point peers at it</td><td>from 4.54 USD/mo (OVH VPS-1) or 5.00 USD/mo (Linode Nanode, Vultr)</td><td>None for inbound; your home IP is still visible as a client</td></tr>
+  <tr><td>IPv6 if your ISP gives a prefix</td><td>Check <code>ip -6 addr</code> on the WAN side; if the router gets a /56 or /64, open UDP 51820 in the firewall instead of forwarding</td><td>0 (same connection)</td><td>Many ISPs do not delegate a prefix on CGNAT plans; mobile networks often give none</td></tr>
+  <tr><td>Relay through a public host (DERP-style)</td><td>Use a mesh VPN with relay nodes (Tailscale, Netbird) instead of raw WireGuard</td><td>free tiers exist; self-hosted relay adds a second VPS</td><td>Extra hop adds latency; not a pure WireGuard tunnel</td></tr>
+</table>
+
+<h2>Entry-level VPS prices, read 2026-12-01</h2>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th></tr>
+  <tr><td>OVHcloud</td><td>VPS-1 (1 vCPU, 2 GB)</td><td>4.54 USD/mo</td></tr>
+  <tr><td>Linode</td><td>Nanode 1 GB</td><td>5.00 USD/mo</td></tr>
+  <tr><td>Vultr</td><td>vc2-1c-1gb</td><td>5.00 USD/mo</td></tr>
+  <tr><td>OVHcloud</td><td>Value 1-2-40</td><td>5.80 EUR/mo excl. VAT</td></tr>
+  <tr><td>Hetzner</td><td>Regular Performance (from)</td><td>5.49 EUR/mo excl. VAT</td></tr>
+  <tr><td>Hostinger</td><td>VPS KVM 1</td><td>6.49 USD/mo promo</td></tr>
+</table>
+<p class="note">Prices read 2026-12-01 on the providers' pages; promo prices usually renew higher. The full dated table, re-read automatically every day, is on <a href="https://oracle.hostpilote.com/">Oracle Price Watch</a>.</p>
+
+<h2>Minimal peer config for a VPS server</h2>
+<pre>[Peer]
+PublicKey = &lt;server public key&gt;
+PresharedKey = &lt;optional, see wg genpsk&gt;
+AllowedIPs = 10.0.0.2/32
+Endpoint = &lt;vps-public-ip&gt;:51820
+PersistentKeepalive = 25</pre>
+<p>The <code>PersistentKeepalive = 25</code> line matters here: your home NAT drops the mapping after ~30 s idle, so the peer must re-send every 25 s to keep the tunnel up. See <a href="https://ricco020.github.io/wireguard-persistentkeepalive-2026/">the keepalive explainer</a>.</p>
+
+<p>Related: <a href="https://ricco020.github.io/wireguard-port-51820-blocked-2026/">UDP 51820 blocked by your ISP</a>, <a href="https://ricco020.github.io/self-hosted-vpn-comparison-2026/">self-hosted VPN comparison</a>, <a href="https://www.vpnsmith.com/en/blog/wireguard-behind-cgnat">full CGNAT guide on VpnSmith</a>.</p>
+
+<footer>
+  <p>Part of the <a href="https://ricco020.github.io/">ricco020.github.io</a> tool hub. Affiliate links disclosed above.</p>
+  <p>Last updated 2026-12-02.</p>
+</footer>
+
+</body>
+</html>
