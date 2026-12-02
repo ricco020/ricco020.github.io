@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WireGuard preshared key in 2026: what it adds, when to use it, how to set it</title>
+<meta name="description" content="What a WireGuard preshared key (PresharedKey) actually does in December 2026: post-quantum extra layer on top of the X25519 handshake, when it is worth adding, when it is not, and how to generate and add one to a peer config. Aimed at the query \"wireguard preshared key\" and \"wg preshared key\"." />
+<link rel="canonical" href="https://ricco020.github.io/wireguard-preshared-key-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  pre { background: #f0f0f0; padding: 0.8rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+  @media (prefers-color-scheme: dark) { pre { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>WireGuard preshared key, December 2026: what it adds and how to set one</h1>
+<p class="subtitle">A PresharedKey is an optional extra secret mixed into every handshake, on top of the X25519 key exchange. Here is what it actually buys you, when it is worth the extra line in the config, and how to generate one.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-wg-psk" rel="sponsored nofollow">Rent the VPS your WireGuard server runs on (current Contabo offer)</a>
+<a class="secondary" href="https://ricco020.github.io/wireguard-config-generator/">Generate server and peer configs (keys included)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>What a preshared key does</h2>
+<p>WireGuard's handshake already authenticates peers with X25519 elliptic-curve keys. A preshared key (the <code>PresharedKey</code> field) is an additional 256-bit symmetric secret that is mixed into the handshake with HKDF, so an attacker who only compromises or guesses the long-term public keys still cannot impersonate a peer. In practice it adds a second, independent secret to every session, which is the standard defense against future quantum attacks on the recorded handshakes: today's X25519 exchange is recorded, and a preshared symmetric key is the part an attacker cannot derive from a future quantum computer.</p>
+
+<h2>When to add one, when to skip it</h2>
+<table>
+  <tr><th>Situation</th><th>PresharedKey</th><th>Why</th></tr>
+  <tr><td>Server exposed to the internet, long-lived keys</td><td>Yes</td><td>Cheap extra protection for recorded handshakes; one line per peer</td></tr>
+  <tr><td>Peer keys rotated often and configs generated per device</td><td>Optional</td><td>Fresh keys already limit exposure; a PSK still helps against harvest-now-decrypt-later</td></tr>
+  <tr><td>Throwaway test config between two machines you control</td><td>No</td><td>Adds a secret to distribute for no real gain</td></tr>
+</table>
+<p class="note">A preshared key is not a password for the tunnel: it never encrypts traffic by itself, and losing it does not lock you out of data, it only blocks handshakes. Both sides must have the same value.</p>
+
+<h2>How to generate and add one</h2>
+<pre>wg genpsk &gt; psk.txt          # one 256-bit key, base64
+cat psk.txt</pre>
+<p>Add the same line under <code>[Peer]</code> on both the server and the client config:</p>
+<pre>[Peer]
+PublicKey = &lt;peer public key&gt;
+PresharedKey = &lt;contents of psk.txt&gt;
+AllowedIPs = 10.0.0.2/32</pre>
+<p>If the handshake then fails with <code>handshake did not complete</code>, the preshared keys do not match on the two sides, or the public keys do not correspond to the private keys in the same config. Check the pairs with the <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">config checker on vpnsmith</a> and the <a href="https://ricco020.github.io/wireguard-quick-reference/">WireGuard quick reference</a>.</p>
+
+<h2>Cost of running this in 2026</h2>
+<p>WireGuard itself is free and in the Linux kernel; the only recurring cost is the VPS. Entry prices read 2026-12-01 and re-read daily: Vultr vc2-1c-1gb at 5.00 USD/mo, OVHcloud VPS-1 at 4.54 USD/mo, Hetzner Regular Performance from 5.49 EUR/mo. Full dated table with sources: <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-psk">oracle.hostpilote.com</a> (43 offers, open JSON at <a href="https://oracle.hostpilote.com/offres.json">offres.json</a>). For several peers, use the <a href="https://ricco020.github.io/self-hosted-vpn-comparison-2026/">self-hosted VPN comparison</a> and the <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN</a> pages.</p>
+
+<h2>Method</h2>
+<p>Behavior described here follows the protocol documentation at <a href="https://www.wireguard.com/">wireguard.com</a> (the preshared key is mixed via HKDF in the handshake, exactly as specified in the whitepaper). VPS prices are read programmatically from provider APIs or pages and dated; a daily robot re-reads every offer.</p>
+
+<footer>
+  <p>Sources: <a href="https://www.wireguard.com/">wireguard.com</a>, <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-psk">Oracle Price Watch</a> (VPS prices read 2026-12-01), and the official VPS offer via the affiliate button above. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
