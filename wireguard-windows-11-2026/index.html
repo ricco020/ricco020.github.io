@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WireGuard on Windows 11 (and downloading the config on iOS) in 2026: install, import, first handshake</title>
+<meta name="description" content="Step by step: install the official WireGuard client on Windows 11, import a .conf tunnel (or scan the QR code), fix the common admin-rights and tunnel-service errors, and download/import the same config file on iOS. Plus the dated entry VPS prices to run the server side. Prices read 2026-12-01, re-read daily. Aimed at \"wireguard windows 11\", \"wireguard config file download ios\" and \"wireguard config file\"." />
+<link rel="canonical" href="https://ricco020.github.io/wireguard-windows-11-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  ol li, ul li { margin-bottom: 0.4rem; }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>WireGuard on Windows 11: install, import the config, get the first handshake</h1>
+<p class="subtitle">The official client is a normal Windows app, but two errors (admin rights, tunnel service) cause most failed first installs. The same .conf file imports on iOS by QR code or file. The server side still needs a VPS with a public IP; dated entry prices below.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-wg-win11" rel="sponsored nofollow">Rent the VPS your WireGuard server runs on (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-wg-win11">Full dated VPS price table (43 offers, open JSON)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>Install on Windows 11</h2>
+<ol>
+  <li>Download the official installer from <a href="https://www.wireguard.com/install/">wireguard.com/install</a> (Windows amd64 MSI). Avoid third-party mirrors.</li>
+  <li>Run the MSI as administrator. The driver (WireGuardNT) install needs admin rights; without them the install fails with a driver error.</li>
+  <li>Open the WireGuard app, click <strong>Import tunnel(s) from file</strong> and select the generated <code>.conf</code>, or click the QR icon and scan the code shown by your <a href="https://ricco020.github.io/wireguard-config-generator/">config generator</a>.</li>
+  <li>Select the tunnel and click <strong>Activate</strong>. Status should go to "Active" and the handshake timestamp should update within seconds if the server is up.</li>
+</ol>
+
+<h2>Common Windows 11 errors</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause and fix</th></tr>
+  <tr><td>"Unable to import configuration: The tunnel name is invalid"</td><td>The file name (without .conf) becomes the tunnel name. Rename the file to letters, digits, underscore, dot, hyphen only.</td></tr>
+  <tr><td>Activation fails with a service error</td><td>The "WireGuard Tunnel Manager" service is not running. Start it from Services.msc, set to Automatic.</td></tr>
+  <tr><td>Handshake stays at "(none)"</td><td>Check Endpoint address and UDP port 51820 on the server firewall (<code>ufw allow 51820/udp</code>), and that the server's PublicKey in your client file matches.</td></tr>
+  <tr><td>DNS leaks after activation</td><td>Set <code>DNS = 1.1.1.1</code> in the client <code>[Interface]</code> or verify AllowedIPs covers <code>0.0.0.0/0</code>. Test with the <a href="https://www.vpnsmith.com/en/tools/">vpnsmith leak-test tools</a>.</td></tr>
+</table>
+
+<h2>Same config on iOS (and Android)</h2>
+<p>Install the official WireGuard app from the App Store / Play Store. To get the config file onto the phone: show the QR code in your generator and scan it from the app ("Create from QR code"), or export the .conf and open it via Files, Mail or AirDrop, then "Import tunnel" in the app. The .conf format is identical across platforms; only the import UI differs.</p>
+
+<h2>Cost of the server side in December 2026</h2>
+<p>Entry-level VPS prices read on 2026-12-01 from provider pages or public APIs (re-read daily by a robot):</p>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40 (1 vCPU, 2 GB RAM, 40 GB)</td><td>5.80 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Hetzner</td><td>Cloud server, Regular Performance line</td><td>from 5.49 EUR/mo, excl. VAT</td></tr>
+  <tr><td>Linode</td><td>Nanode 1GB (1 vCPU, 1 GB RAM, 25 GB)</td><td>5.00 USD/mo</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb</td><td>5.00 USD/mo</td></tr>
+</table>
+<p class="note">Prices as read on 2026-12-01; the live, dated table with all 43 offers and the daily history is on <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-win11">oracle.hostpilote.com</a> (<a href="https://oracle.hostpilote.com/offres.json">offres.json</a>).</p>
+
+<h2>Where to start</h2>
+<p>Generate the server and peer files with the <a href="https://ricco020.github.io/wireguard-config-generator/">free WireGuard config generator</a>, install the server on the VPS, import the client file on Windows 11 as above, then verify the tunnel with the <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">vpnsmith tools</a>. Related reads: <a href="https://ricco020.github.io/free-wireguard-config-generator-2026/">free WireGuard config generator</a>, <a href="https://ricco020.github.io/wireguard-persistentkeepalive-2026/">PersistentKeepalive = 25</a>, <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN</a>, <a href="https://ricco020.github.io/self-hosted-vpn-comparison-2026/">self-hosted VPN comparison 2026</a>.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from provider pages or public APIs, never copied from a third-party blog, and each entry carries its read date. Client behavior claims reflect the official WireGuard documentation (wireguard.com), not benchmarks run by this site.</p>
+
+<footer>
+  <p>Sources: <a href="https://oracle.hostpilote.com/?src=gh-hub-wg-win11">Oracle Price Watch</a> (VPS prices read 2026-12-01, re-read daily), <a href="https://www.wireguard.com/">wireguard.com</a>, and the official VPS offer via the affiliate button above. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
