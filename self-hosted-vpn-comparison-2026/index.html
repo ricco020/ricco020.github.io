@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Self-hosted VPN comparison 2026: WireGuard vs OpenVPN vs Headscale vs Netbird, real cost</title>
+<meta name="description" content="Comparison of the self-hosted VPN options in December 2026: WireGuard, OpenVPN, IPsec, Headscale and self-hosted Netbird, with setup effort, speed and the real VPS cost behind each (prices dated 2026-12-01, re-read daily). Aimed at queries like \"self hosted vpn comparison\", \"wireguard vs openvpn\" and \"best self hosted vpn 2026\"." />
+<link rel="canonical" href="https://ricco020.github.io/self-hosted-vpn-comparison-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Self-hosted VPN comparison, December 2026: WireGuard vs OpenVPN vs Headscale vs Netbird</h1>
+<p class="subtitle">What each self-hosted VPN stack actually involves in 2026: setup effort, throughput, mobile battery, and the VPS bill behind it. VPS prices below are dated and re-read automatically every day.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-12454592?sid=gh-hub-selfhosted-cmp" rel="sponsored nofollow">Rent the VPS your VPN will run on (current Contabo offer)</a>
+<a class="secondary" href="https://oracle.hostpilote.com/?src=gh-hub-selfhosted-cmp">Full dated VPS price table (43 offers, open JSON)</a></p>
+<p class="note">The first link is an affiliate link (CJ), disclosed here: if you buy through it, this site earns a commission at no extra cost to you.</p>
+
+<h2>The options, side by side</h2>
+<table>
+  <tr><th>Option</th><th>Setup effort</th><th>Throughput</th><th>Mobile impact</th><th>Cost in 2026</th></tr>
+  <tr><td><strong>WireGuard</strong> (in the Linux kernel)</td><td>Low: one config per peer, keys with <code>wg genkey</code></td><td>Near line rate on a 1 vCPU VPS</td><td>Low, persistent keepalive only if behind NAT</td><td>VPS only, from 5.00 USD/mo (see table below)</td></tr>
+  <tr><td><strong>OpenVPN</strong></td><td>Medium: certificates, server and client configs, ports</td><td>Good but below WireGuard on small CPUs (single-threaded AES)</td><td>Higher, TCP keepalives and renegotiation</td><td>VPS only, but a 1 vCPU VPS handles fewer clients; from 5.00 USD/mo</td></tr>
+  <tr><td><strong>IPsec / IKEv2</strong></td><td>High: certificates, firewall rules, NAT traversal</td><td>Good, native on iOS and Android</td><td>Native and battery-friendly on mobile</td><td>VPS only, from 5.00 USD/mo</td></tr>
+  <tr><td><strong>Headscale</strong> (self-hosted Tailscale control plane)</td><td>Medium: one WireGuard server plus the Headscale service</td><td>WireGuard speed underneath</td><td>Low, WireGuard underneath</td><td>VPS only, from 5.00 USD/mo for small teams</td></tr>
+  <tr><td><strong>Netbird self-hosted</strong></td><td>Medium: control plane plus relay, or the managed cloud free tier</td><td>WireGuard speed underneath</td><td>Low</td><td>VPS only, from 4.54 USD/mo (OVHcloud VPS-1)</td></tr>
+</table>
+<p class="note">For a personal VPN or a small team, plain WireGuard on a 1 vCPU / 1 GB VPS is the cheapest and fastest option. Headscale or self-hosted Netbird pay off when you want a control plane that manages peers for you, at the price of one more service to maintain. OpenVPN and IPsec still make sense for specific client compatibility, not for raw speed.</p>
+
+<h2>What the VPS costs: entry prices, read 2026-12-01</h2>
+<table>
+  <tr><th>Provider</th><th>Plan</th><th>Price</th><th>Read on</th></tr>
+  <tr><td>OVHcloud</td><td>VPS-1 (2 vCores, 4 GB RAM, 40 GB NVMe)</td><td>4.54 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Vultr</td><td>Regular Cloud Compute vc2-1c-1gb (1 vCPU, 1 GB RAM, 25 GB, 1 TB transfer)</td><td>5.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Hetzner</td><td>Regular Performance line, from</td><td>5.49 EUR/mo</td><td>2026-12-01</td></tr>
+  <tr><td>OVHcloud</td><td>VPS Value 1-2-40 (1 vCPU, 2 GB RAM, 40 GB)</td><td>5.80 EUR/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Hetzner</td><td>Cost-Optimized line, from</td><td>5.99 EUR/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Vultr</td><td>High Frequency vhf-1c-1gb (1 vCPU, 1 GB RAM, 32 GB NVMe)</td><td>6.00 USD/mo</td><td>2026-12-01</td></tr>
+  <tr><td>Hostinger</td><td>VPS KVM 1 (1 vCPU, 4 GB RAM, 50 GB NVMe)</td><td>6.49 USD/mo promo (renewal 11.99 USD/mo)</td><td>2026-12-01</td></tr>
+  <tr><td>OVHcloud</td><td>VPS-2 (4 vCores, 8 GB RAM, 75 GB NVMe)</td><td>8.50 USD/mo</td><td>2026-12-01</td></tr>
+</table>
+<p class="note">A 1 vCPU / 1 GB VPS runs WireGuard for a handful of peers at full speed. For several simultaneous users or video calls, aim at 2 vCPU / 4 GB. Promo prices are flagged with their renewal price, because the renewal is what you pay from year two. The live table at <a href="https://oracle.hostpilote.com/?src=gh-hub-selfhosted-cmp">oracle.hostpilote.com</a> shows all 43 offers with the exact read date and the source URL or API endpoint of each price, plus the daily price history. Some links on that page are affiliate links, disclosed on the page.</p>
+
+<h2>Where to start</h2>
+<p>Generate the server and peer configs with the <a href="https://ricco020.github.io/wireguard-config-generator/">WireGuard config generator</a>, check the tunnel with the <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator">vpnsmith tool pages</a> (MTU calculator, AllowedIPs checker), and compare total cost of a managed VPN against self-hosting with the <a href="https://www.vpnsmith.com/en/tools/self-hosted-vpn-cost-calculator">self-hosted VPN cost calculator</a>. Entry VPS prices by provider: <a href="https://ricco020.github.io/vps-vpn-price-2026/">cheapest VPS for a VPN</a>, <a href="https://ricco020.github.io/contabo-vps-price-2026/">Contabo prices</a>, <a href="https://ricco020.github.io/hetzner-cloud-vps-price-2026/">Hetzner prices</a>, and the <a href="https://ricco020.github.io/tailscale-netbird-selfhosted-cost-2026/">mesh VPN cost comparison</a> for Tailscale and Netbird.</p>
+
+<h2>Method</h2>
+<p>VPS prices are read programmatically from provider pages or public APIs (for example <code>api.vultr.com/v2/plans</code>, <code>api.linode.com/v4/linode/types</code>, <code>api.ovh.com/1.0/order/catalog/public/vps</code>), never copied from a third-party blog, and each entry carries its read date. A daily robot re-reads every offer and keeps the history. The machine-readable feed is <a href="https://oracle.hostpilote.com/offres.json">oracle.hostpilote.com/offres.json</a>. Protocol behavior claims (throughput, keepalive, NAT) reflect the documented design of each protocol, not benchmarks run by this site.</p>
+
+<footer>
+  <p>Sources: <a href="https://oracle.hostpilote.com/?src=gh-hub-selfhosted-cmp">Oracle Price Watch</a> (VPS prices read 2026-12-01, re-read daily), <a href="https://www.wireguard.com/">wireguard.com</a>, and the official VPS offer via the affiliate button above. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
