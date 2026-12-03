@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is VPN split tunneling? How it works, December 2026</title>
+<meta name="description" content="What VPN split tunneling is, how it routes traffic per app or per site, what each platform allows (Windows, macOS, Android, iOS), and when to enable it. Aimed at the query \"what is a vpn split tunneling\"." />
+<link rel="canonical" href="https://ricco020.github.io/vpn-split-tunneling-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) { code { background: #2a2a2a; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>What is VPN split tunneling? How it works, December 2026</h1>
+<p class="subtitle">Split tunneling means only part of your traffic goes through the VPN tunnel. Here is exactly what that means, what each platform lets you do, and when it is worth enabling.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772413-13382109?sid=gh-hub-split-tunneling">NordVPN with split tunneling included (affiliate link)</a>
+<a class="secondary" href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=vpn-split-tunneling-2026">Check your IP and DNS leaks first, no install</a></p>
+
+<h2>The definition</h2>
+<p>With a normal (full-tunnel) VPN, every packet from every app on your device is encrypted and sent to the VPN server, which forwards it to the internet. With <strong>split tunneling</strong>, you choose which apps or destinations bypass the tunnel and go straight through your normal internet connection. Everything else still uses the VPN.</p>
+<p>Two flavors exist: <strong>app-based</strong> split tunneling (per application: the browser goes through the VPN, the backup tool does not) and <strong>route or domain-based</strong> split tunneling (per destination: traffic to certain IP ranges or domains bypasses the tunnel). Some clients combine both.</p>
+
+<h2>Why people enable it</h2>
+<ul>
+  <li><strong>Local devices keep working at full speed</strong>: network printers, NAS, Chromecast, smart home hubs on your LAN are reachable without routing through a remote server.</li>
+  <li><strong>Bandwidth-hungry apps stay fast</strong>: video calls, large downloads or game traffic can bypass the tunnel and avoid VPN overhead.</li>
+  <li><strong>Geo-restricted local services</strong>: banking apps, local streaming or government portals that refuse VPN IPs keep working because their traffic never enters the tunnel.</li>
+  <li><strong>Corporate access</strong>: a work VPN can stay full-tunnel while the personal VPN is split, so both coexist.</li>
+</ul>
+<p>The trade-off is the point to understand: <strong>anything that bypasses the tunnel is not protected by the VPN</strong>. Your real IP is visible to whatever that app talks to. Split tunneling is a convenience and compatibility feature, not extra privacy.</p>
+
+<h2>What each platform supports</h2>
+<table>
+  <tr><th>Platform</th><th>Split tunneling</th><th>Notes</th></tr>
+  <tr><td>Windows</td><td>Yes, per app</td><td>Most commercial VPN clients (NordVPN, Surfshark, Mullvad) expose an app exclusion list in settings.</td></tr>
+  <tr><td>macOS</td><td>Yes, per app</td><td>Same clients support app exclusion; system-level control is more limited than on Windows.</td></tr>
+  <tr><td>Android</td><td>Yes, per app</td><td>Android natively supports per-app VPN routing; most VPN apps surface it as "split tunneling".</td></tr>
+  <tr><td>iOS / iPadOS</td><td>Limited</td><td>Apple exposes per-app VPN (managed by MDM) but consumer VPN apps cannot split per app on iOS the way Android does; domain-based rules exist via on-demand rules in some clients. Test on your version before relying on it.</td></tr>
+  <tr><td>Linux</td><td>Yes, route-based</td><td>With WireGuard you control it exactly: only the routes in <code>AllowedIPs</code> go through the tunnel. Set <code>AllowedIPs = 0.0.0.0/1, 128.0.0.0/1</code> for full tunnel, or specific subnets to split.</td></tr>
+  <tr><td>Routers</td><td>Yes, per device</td><td>Policy-based routing on the router sends chosen devices through the VPN, others direct. This is the cleanest split for devices that cannot run a VPN client (TVs, consoles).</td></tr>
+</table>
+
+<h2>Split tunneling with WireGuard (self-hosted)</h2>
+<p>With a self-hosted WireGuard server, split tunneling is just the <code>AllowedIPs</code> field of the peer config. Put only the subnets you want tunneled (for example <code>10.0.0.0/24</code> for your VPN clients, or specific service IPs); everything else uses the normal gateway. Generate a ready-to-use config with the <a href="https://ricco020.github.io/wireguard-config-generator/">WireGuard config generator</a>, and compare the real yearly cost of self-hosting versus a commercial VPN with the <a href="https://www.vpnsmith.com/en/tools/self-hosted-vpn-cost-calculator">self-hosted VPN cost calculator</a> and the <a href="https://ricco020.github.io/vps-vpn-price-2026/">dated VPS price page</a>. If you manage several servers and peers, <a href="https://wg.vpnsmith.com/signup?ref=gh-hub-split-tunneling">WireGuard Manager</a> handles keys, IP allocation and QR codes hosted (free tier: 1 server, 3 peers; Pro 9 EUR/month).</p>
+<p><a class="cta" href="https://wg.vpnsmith.com/signup?ref=gh-hub-split-tunneling">Create a free WireGuard Manager account</a></p>
+
+<h2>How to check nothing leaks when you split</h2>
+<p>After enabling split tunneling, verify which path each app actually takes: run the <a href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=vpn-split-tunneling-2026">IP, WebRTC and DNS leak test</a> in the apps you expect to go through the VPN, and confirm the apps you excluded show your real IP by design. A DNS leak test matters most: if the VPN app handles DNS only for tunneled apps, an excluded app may still leak DNS queries to your ISP.</p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
