@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Two-factor authentication (2FA) methods compared, December 2026</title>
+<meta name="description" content="What a two-factor authentication method actually is, and which one to pick in December 2026: SMS, authenticator app (TOTP), push, hardware key or passkey, compared on phishing resistance and convenience, with a dated Proton Pass price read 2026-12-04. Aimed at the query \"what is a two factor authentication method\"." />
+<link rel="canonical" href="https://ricco020.github.io/two-factor-authentication-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Two-factor authentication (2FA) methods, compared in December 2026</h1>
+<p class="subtitle">What a two-factor authentication method actually is, which one to enable first, and what it costs, with prices read on 2026-12-04. Written for the query "what is a two factor authentication method".</p>
+
+<p><a class="cta" href="https://go.getproton.me/aff_c?offer_id=38&aff_id=18294&aff_sub=gh-hub-2fa">Proton Pass, 47.76 USD for the first 24 months (affiliate link, price read 2026-12-04)</a></p>
+
+<h2>What a two-factor authentication method is</h2>
+<p>2FA means a login needs two different proofs: something you know (the password) plus something you have (a phone, a key) or something you are (a fingerprint). A stolen password alone is then not enough. "Two-step verification" is the same idea; the strength depends entirely on the second factor.</p>
+
+<h2>The methods, compared</h2>
+<table>
+  <tr><th>Method</th><th>How it works</th><th>Phishing resistance</th><th>Convenience</th></tr>
+  <tr><td>SMS code</td><td>A one-time code arrives by text</td><td>Weak: SIM swap and SMS interception exist; a fake login page can relay the code</td><td>High, works everywhere</td></tr>
+  <tr><td>Authenticator app (TOTP)</td><td>An app generates a new 6-digit code every 30 seconds</td><td>Good: codes are tied to the real domain in most apps, but can still be relayed in real time</td><td>High, works offline</td></tr>
+  <tr><td>Push notification</td><td>You approve a login on your phone</td><td>Medium: "MFA fatigue" spam approvals trick some users into tapping yes</td><td>Very high</td></tr>
+  <tr><td>Hardware security key (FIDO2)</td><td>A USB/NFC key you tap; the key signs the real domain</td><td>Strongest: a fake site cannot get a valid signature</td><td>You must carry the key</td></tr>
+  <tr><td>Passkey</td><td>A cryptographic key stored on your device, unlocked with fingerprint or PIN</td><td>Strongest by default: bound to the real domain, no code to relay</td><td>Very high on modern devices</td></tr>
+</table>
+
+<h2>Where a password manager fits</h2>
+<ul>
+  <li><strong>Store the TOTP seeds in your password manager</strong>: most managers (Proton Pass, Bitwarden, 1Password) can generate the 6-digit codes next to the login, so one master password unlocks both factors on desktop.</li>
+  <li><strong>Proton Pass</strong> also does end-to-end encrypted vault sharing and has a free tier; the paid plan is 47.76 USD for the first 24 months, then renews at the standard yearly price (price read 2026-12-04).</li>
+  <li><strong>Keep the recovery codes</strong> printed or in a second safe place: losing the second factor means losing the account.</li>
+</ul>
+
+<h2>What to enable first</h2>
+<ul>
+  <li>Email account (it resets everything else), then bank and payment services, then your password manager.</li>
+  <li>Prefer a passkey or a hardware key where the service offers it; an authenticator app is the best default; SMS only as a last resort.</li>
+  <li>Turn off "remember this device" on shared computers.</li>
+</ul>
+
+<p><a class="cta" href="https://go.getproton.me/aff_c?offer_id=38&aff_id=18294&aff_sub=gh-hub-2fa">Get Proton Pass, 47.76 USD / 24 months (affiliate link)</a></p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Prices read 2026-12-04. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
