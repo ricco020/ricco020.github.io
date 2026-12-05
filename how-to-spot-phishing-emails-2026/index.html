@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How to spot phishing emails in December 2026: the 9 red flags that actually work</title>
+<meta name="description" content="How to spot phishing emails in December 2026: sender address, display-name tricks, urgent threats, suspicious links and attachments, plus the habits and tools (alias addresses, password manager) that stop credential theft. Aimed at the query \"how to spot phishing emails\"." />
+<link rel="canonical" href="https://ricco020.github.io/how-to-spot-phishing-emails-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  .flag { font-weight: 600; }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>How to spot phishing emails in December 2026</h1>
+<p class="subtitle">The nine red flags that actually catch phishing, what to do when one slips through, and the two tools (alias addresses and a password manager) that make a stolen password useless. Written for the query "how to spot phishing emails".</p>
+
+<p><a class="cta" href="https://go.getproton.me/aff_c?offer_id=38&aff_id=18294&aff_sub=gh-hub-phishing">Proton Pass, 47.76 USD for the first 24 months (affiliate link, price read 2026-12-04)</a></p>
+
+<h2>What a phishing email is</h2>
+<p>A phishing email imitates a service you trust (bank, delivery company, cloud provider, coworker) to make you click a link, open an attachment, or type your password on a fake login page. The goal is almost always credentials or a payment. In December 2026 the most common lures are fake delivery notices, "your account will be closed" warnings, shared-document invitations, and invoice fraud aimed at small businesses.</p>
+
+<h2>The nine red flags, in the order you should check them</h2>
+<table>
+  <tr><th>#</th><th>Red flag</th><th>How to check it in 5 seconds</th></tr>
+  <tr><td class="flag">1</td><td>Sender address does not match the brand</td><td>Tap the sender name to see the full address. "Amazon" from <code>amazon-billing@random-shop.xyz</code> is phishing, even if the display name says Amazon.</td></tr>
+  <tr><td class="flag">2</td><td>Display-name spoofing</td><td>The name looks right but the domain after the @ is wrong or a lookalike (paypa1.com, micros0ft.com).</td></tr>
+  <tr><td class="flag">3</td><td>Urgent threat or too-good reward</td><td>"Act within 24 hours or your account is closed", "you won a refund". Urgency is designed to stop you from checking flags 1 and 2.</td></tr>
+  <tr><td class="flag">4</td><td>Generic greeting</td><td>"Dear customer" from a service that always uses your name is a strong signal.</td></tr>
+  <tr><td class="flag">5</td><td>Link goes somewhere else</td><td>Hover or long-press the link and read the destination before clicking. Never click a link in an unexpected email; go to the site by typing its address yourself.</td></tr>
+  <tr><td class="flag">6</td><td>Unexpected attachment</td><td>Especially .zip, .html, .iso, "invoice.pdf.exe" or a password-protected zip (the password in the email is there to dodge antivirus scanning).</td></tr>
+  <tr><td class="flag">7</td><td>Spelling and layout off</td><td>Odd spacing, wrong logo, strange formatting compared with real emails from that sender.</td></tr>
+  <tr><td class="flag">8</td><td>Asks for credentials, codes or payment</td><td>No legitimate service asks for your password or a 2FA code by email. Ever.</td></tr>
+  <tr><td class="flag">9</td><td>Reply-to address differs</td><td>Check the reply-to; attackers often set it to a different mailbox while the sender looks familiar.</td></tr>
+</table>
+
+<h2>What to do if you already clicked</h2>
+<ul>
+  <li><strong>Do not enter anything else.</strong> Close the page. If you typed a password, change it immediately from the real site (typed address, not the email link), and revoke active sessions.</li>
+  <li><strong>If you approved a 2FA code or push</strong>, change the password and check recent logins; a hardware key or passkey is the only second factor a fake site cannot use.</li>
+  <li><strong>If you opened an attachment or installed something</strong>, disconnect from the network, run a full antivirus scan, and change passwords from another clean device.</li>
+  <li><strong>If you paid or sent gift cards</strong>, contact your bank immediately; recovery is fastest within hours.</li>
+  <li>Report the email: use the "Report phishing" button in your mailbox (Gmail, Outlook) and forward to <code>phishing@<em>your-country</em>.tld</code> where applicable, then delete it.</li>
+</ul>
+
+<h2>The two habits that neutralize most phishing</h2>
+<ul>
+  <li><strong>Use a different email alias for every service.</strong> A breach at a random shop then cannot be used to log into your bank, because the alias only works there. Proton Pass (and its SimpleLogin aliases) generates a unique alias per site, so a phishing email sent to the wrong address simply never reaches you.</li>
+  <li><strong>Autofill passwords from a password manager instead of typing them.</strong> A password manager only fills credentials on the real domain, so a cloned login page gets nothing. Proton Pass stores logins, TOTP codes, notes and aliases in one end-to-end encrypted vault; the paid plan is 47.76 USD for the first 24 months, then renews at the standard yearly price (price read 2026-12-04).</li>
+</ul>
+
+<p><a class="cta" href="https://go.getproton.me/aff_c?offer_id=38&aff_id=18294&aff_sub=gh-hub-phishing">Get Proton Pass with hide-my-email aliases, 47.76 USD / 24 months (affiliate link)</a></p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Prices read 2026-12-04. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
