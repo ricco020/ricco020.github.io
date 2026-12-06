@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is SSO (single sign-on) in December 2026: how it works and when to use it</title>
+<meta name="description" content="What is SSO (single sign-on): how identity providers, SAML and OIDC work, the real security trade-offs, and which password managers support SSO for teams. Written for the queries \"what is sso\" and \"sso\"." />
+<link rel="canonical" href="https://ricco020.github.io/what-is-sso-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>What is SSO (single sign-on), December 2026</h1>
+<p class="subtitle">How one login opens many apps, what SAML and OIDC actually do, the security trade-offs nobody mentions, and where SSO meets your password manager. Written for the queries "what is sso" and "sso".</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772419-15093900">NordPass for teams: password manager with SSO for business (affiliate link, CJ)</a></p>
+
+<h2>Definition</h2>
+<p>SSO means single sign-on: you authenticate once with an identity provider (IdP, for example your Google Workspace, Microsoft Entra ID or Okta account) and that single login then unlocks every connected application, instead of a separate password per app. The app never sees or stores your password; it trusts a signed assertion from the IdP.</p>
+
+<h2>How it works: SAML and OIDC</h2>
+<table>
+  <tr><th>Piece</th><th>Role</th></tr>
+  <tr><td>Identity provider (IdP)</td><td>Holds the user database, checks the credentials (plus MFA), and issues signed tokens or assertions.</td></tr>
+  <tr><td>Service provider (the app)</td><td>Redirects you to the IdP, receives the assertion back, and maps it to your local account.</td></tr>
+  <tr><td>SAML</td><td>XML-based assertions, the enterprise standard since the 2000s; common in corporate SaaS admin panels.</td></tr>
+  <tr><td>OpenID Connect (OIDC)</td><td>JSON Web Tokens on top of OAuth 2.0, the modern default for web and mobile apps.</td></tr>
+</table>
+
+<h2>What SSO really buys you, and what it costs</h2>
+<ul>
+  <li><strong>Fewer passwords to remember and to leak:</strong> one strong credential plus MFA instead of dozens of reused passwords. This is the main win against credential stuffing.</li>
+  <li><strong>Central offboarding:</strong> disable the IdP account once and access to every connected app dies. This is why SSO is the first thing security teams deploy.</li>
+  <li><strong>Single point of failure:</strong> if the IdP is phished, breached or down, every connected app is exposed or unavailable. Mandatory MFA on the IdP account (hardware key or passkey, not SMS) is not optional.</li>
+  <li><strong>Session length:</strong> SSO sessions are long-lived; pair it with conditional access (device compliance, location) on business plans, otherwise a stolen browser session is a skeleton key.</li>
+</ul>
+
+<h2>SSO and your password manager</h2>
+<p>SSO covers the apps connected to your IdP. Everything else still needs a password, and that is where a password manager fits: business plans of managers like NordPass let a team share vaults and connect SSO for the apps that support it, while the manager keeps credentials for the rest. Look for a manager that supports passkeys, so the IdP login itself is phishing-resistant.</p>
+
+<p><a class="cta" href="https://www.tkqlhce.com/click-101772419-15093900">Get NordPass for your team (affiliate link, CJ tracked)</a></p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
