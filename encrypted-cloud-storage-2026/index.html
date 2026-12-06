@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Encrypted cloud storage in December 2026: zero-knowledge options compared</title>
+<meta name="description" content="Encrypted cloud storage in December 2026: which services actually encrypt your files client-side (zero-knowledge), what encryption at rest versus in transit means, and dated prices for pCloud, Proton Drive, MEGA and others. Aimed at the query \"encrypted cloud storage\"." />
+<link rel="canonical" href="https://ricco020.github.io/encrypted-cloud-storage-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Encrypted cloud storage, December 2026</h1>
+<p class="subtitle">What "encrypted" actually means for cloud storage, and which providers encrypt your files client-side (zero-knowledge) so even they cannot read them. Written for the query "encrypted cloud storage".</p>
+
+<p><a class="cta" href="https://partner.pcloud.com/r/155973">pCloud: 10 GB free, 2 TB lifetime 499 EUR (affiliate link, price read 2026-12-06)</a>
+<a class="secondary" href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=gh-hub-encrypted-cloud">Proton Drive: 5 GB free, end-to-end encrypted, 71.76 USD for 24 months (affiliate link, price read 2026-12-04)</a></p>
+
+<h2>Encryption vocabulary, in plain terms</h2>
+<ul>
+  <li><strong>Encryption in transit (TLS)</strong>: protects files while they travel between your device and the server. Every mainstream provider has it; it says nothing about who can read files once stored.</li>
+  <li><strong>Encryption at rest</strong>: files are encrypted on the provider's disks. The provider holds the keys, so it can be compelled (or breached) into reading them.</li>
+  <li><strong>Client-side / zero-knowledge encryption</strong>: files are encrypted on your device before upload; the provider never holds the keys and cannot read your files. This is the only level where "encrypted cloud storage" is a real privacy guarantee. Proton Drive and MEGA work this way by default; pCloud offers it as a paid add-on ("Crypto").</li>
+</ul>
+
+<h2>Zero-knowledge and encrypted providers compared (December 2026)</h2>
+<table>
+  <tr><th>Service</th><th>Zero-knowledge by default</th><th>Free tier</th><th>Paid, dated price</th></tr>
+  <tr><td><a href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=gh-hub-encrypted-cloud">Proton Drive</a> (affiliate)</td><td>Yes, end-to-end, free tier included</td><td>5 GB</td><td>200 GB plan 71.76 USD for the first 24 months, then 83.88 USD per 12 months (read 2026-12-04); Proton Unlimited bundle 119.88 USD first year (read 2026-12-06)</td></tr>
+  <tr><td><a href="https://partner.pcloud.com/r/155973">pCloud</a> (affiliate)</td><td>At rest and in transit; optional client-side "Crypto" on paid plans</td><td>10 GB</td><td>2 TB lifetime 499 EUR one-time (read 2026-12-06; Black Friday 379 EUR ended 2026-11-27); 2 TB plan 99.99 EUR/year promo</td></tr>
+  <tr><td>MEGA</td><td>Yes, end-to-end by default</td><td>20 GB (transfer quota, ads)</td><td>Paid plans from about 4.99 EUR/month for 400 GB (read 2026-12-04)</td></tr>
+  <tr><td>Google Drive / iCloud+ / Amazon Photos</td><td>No, the provider holds the keys (Apple offers Advanced Data Protection as an opt-in)</td><td>15 GB / 5 GB / 5 GB</td><td>2 TB from 9.99 USD/month (Google, iCloud+); Amazon Photos included with Prime</td></tr>
+</table>
+<p class="note">Prices are the providers' public figures read 2026-12-04 and 2026-12-06 and change without notice; check the provider's page before signing up. Affiliate links are disclosed inline.</p>
+
+<h2>How to choose</h2>
+<ul>
+  <li><strong>You want the provider itself unable to read your files:</strong> Proton Drive (5 GB free, zero-knowledge included) or MEGA. pCloud only reaches that level with the paid Crypto add-on.</li>
+  <li><strong>You want the best long-term price for lots of data:</strong> pCloud 2 TB lifetime at 499 EUR one-time (read 2026-12-06) beats 9.99 USD/month subscriptions over several years, but you give up default zero-knowledge unless you add Crypto.</li>
+  <li><strong>You already live in Google/Apple ecosystems:</strong> their 15 GB / 5 GB free tiers are convenient, but encryption is at-rest only and the provider holds the keys.</li>
+  <li><strong>Business or team use:</strong> look at per-user plans and admin controls, not just the headline price; zero-knowledge providers (Proton Drive, Tresorit) are the ones that pass client security reviews.</li>
+  <li><strong>Self-hosted option:</strong> Nextcloud on your own VPS (from about 4.40 EUR/month on Contabo, read 2026-12-04) gives you full key control; see the <a href="https://ricco020.github.io/what-is-a-vps-server-2026/">VPS explainer</a>. You become responsible for backups (3-2-1 rule) and security updates.</li>
+</ul>
+
+<p><a class="cta" href="https://partner.pcloud.com/r/155973">Get pCloud, 10 GB free or 2 TB lifetime 499 EUR (affiliate link)</a>
+<a class="secondary" href="https://go.getproton.me/aff_c?offer_id=26&aff_id=18294&aff_sub=gh-hub-encrypted-cloud">Get Proton Drive, 5 GB free zero-knowledge or 71.76 USD / 24 months (affiliate link)</a></p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Prices read 2026-12-04 and 2026-12-06. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
