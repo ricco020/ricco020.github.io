@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is a subnet in December 2026: mask, prefix and CIDR explained</title>
+<meta name="description" content="What is a subnet and a subnet mask in December 2026: CIDR prefixes (/24, /16, /8), how many hosts each mask allows, worked examples, and why subnets matter for VPN split tunneling and VPS networking. Aimed at the query \"what is a subnet\"." />
+<link rel="canonical" href="https://ricco020.github.io/what-is-a-subnet-2026/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.5rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.4rem 0.4rem 0.4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  code { background: rgba(127,127,127,.15); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.92em; }
+  .note { font-size: 0.9rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>What is a subnet, December 2026</h1>
+<p class="subtitle">A subnet (sub-network) is a logical slice of a larger IP network, defined by a subnet mask written as a CIDR prefix. Here is how the mask works, how many hosts each prefix allows, and why subnets matter for VPN split tunneling and VPS setups. Written for the query "what is a subnet".</p>
+
+<p><a class="cta" href="https://go.nordvpn.com/aff_c?offer_id=15&aff_id=13382109&aff_sub=gh-hub-subnet">NordVPN: split tunneling lets you route only chosen subnets through the VPN (affiliate link)</a>
+<a class="secondary" href="https://ricco020.github.io/vpn-split-tunneling-2026/">Split tunneling explainer</a>
+<a class="secondary" href="https://ricco020.github.io/what-is-a-vps-server-2026/">What is a VPS server</a></p>
+
+<h2>IP address = network part + host part</h2>
+<p>An IPv4 address like <code>192.168.1.45</code> is 32 bits. The subnet mask decides where the network part ends and the host part begins. <code>192.168.1.45/24</code> means: the first 24 bits identify the network (<code>192.168.1.0</code>), the last 8 bits identify the host (45).</p>
+
+<h2>Common masks and how many hosts they allow</h2>
+<table>
+  <tr><th>CIDR</th><th>Subnet mask</th><th>Addresses</th><th>Usable hosts</th><th>Typical use</th></tr>
+  <tr><td>/32</td><td>255.255.255.255</td><td>1</td><td>1</td><td>Single host route (VPN peer, loopback)</td></tr>
+  <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td><td>Point-to-point link (2 VPN peers)</td></tr>
+  <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td><td>Home and small office LAN</td></tr>
+  <tr><td>/16</td><td>255.255.0.0</td><td>65 536</td><td>65 534</td><td>Large campus or cloud VPC</td></tr>
+  <tr><td>/8</td><td>255.0.0.0</td><td>16 777 216</td><td>16 777 214</td><td>Very large private range (10.0.0.0/8)</td></tr>
+</table>
+<p class="note">Usable hosts = total addresses minus 2 (network address and broadcast address), except /31 and /32 which are special cases (RFC 3021 allows /31 point-to-point links with no broadcast).</p>
+
+<h2>Worked example: splitting 10.0.0.0/24</h2>
+<ul>
+  <li><code>10.0.0.0/25</code> gives hosts <code>10.0.0.1</code> to <code>10.0.0.126</code> (126 usable).</li>
+  <li><code>10.0.0.128/25</code> gives hosts <code>10.0.0.129</code> to <code>10.0.0.254</code> (126 usable).</li>
+  <li>Splitting a /24 into two /25s is the standard way to separate, say, staff devices from IoT devices.</li>
+</ul>
+
+<h2>Why subnets matter for VPNs and VPS</h2>
+<ul>
+  <li><strong>WireGuard AllowedIPs are subnets:</strong> <code>AllowedIPs = 10.0.0.0/24, 192.168.1.0/24</code> tells the peer which destination subnets go through the tunnel. Everything else bypasses it.</li>
+  <li><strong>Split tunneling is subnet routing:</strong> instead of <code>0.0.0.0/0</code> (all traffic through the VPN), you list only the subnets you want encrypted, e.g. the office <code>10.10.0.0/16</code>, so local traffic and streaming stay direct. See the <a href="https://ricco020.github.io/vpn-split-tunneling-2026/">split tunneling explainer</a>.</li>
+  <li><strong>VPS and cloud:</strong> providers (AWS, etc.) ask for a subnet CIDR when you create a VPC; each subnet lives in one availability zone. On a self-hosted VPS you pick the internal subnet your containers or VPN clients use, e.g. <code>10.8.0.0/24</code> for WireGuard clients.</li>
+</ul>
+
+<p><a class="cta" href="https://go.nordvpn.com/aff_c?offer_id=15&aff_id=13382109&aff_sub=gh-hub-subnet">NordVPN with per-app and per-subnet split tunneling (affiliate link)</a></p>
+
+<footer>
+  <p>Some links on this page are affiliate links, disclosed inline. Back to the <a href="https://ricco020.github.io/">tool index</a>.</p>
+</footer>
+
+</body>
+</html>
