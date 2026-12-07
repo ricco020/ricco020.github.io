@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Letter from Santa printable: personalized free letter for kids, no sign-up</title>
+<meta name="description" content="Free printable letter from Santa. Type the child's name, age, town, one nice thing they did and their wish: a personalized letter dated from the North Pole, ready to print. Runs in your browser: no account, no email. For the query \"letter from santa printable\"." />
+<link rel="canonical" href="https://ricco020.github.io/letter-from-santa/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  label { display: block; margin-top: 0.9rem; font-weight: 600; font-size: 0.95rem; }
+  input { display: block; width: 100%; max-width: 420px; padding: 0.45rem 0.6rem; margin-top: 0.2rem; font: inherit; border: 1px solid #999; border-radius: 5px; background: transparent; color: inherit; }
+  #letter { background: #fff; color: #222; border: 1px solid #999; border-radius: 8px; padding: 2rem 2.2rem; margin-top: 1.2rem; font-family: Georgia, "Times New Roman", serif; }
+  #letter .date { text-align: right; color: #555; font-size: 0.95rem; }
+  #letter p { margin: 0.9rem 0; }
+  #letter .sig { font-style: italic; font-size: 1.2rem; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b00020; font-size: 0.9rem; margin-top: 0.4rem; min-height: 1.2em; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; max-width: none; } #letter { border: none; padding: 0; } }
+</style>
+</head>
+<body>
+
+<h1>Letter from Santa, printable</h1>
+<p class="subtitle">A free personalized letter from Santa for a child. Fill in the form, get a letter dated from the North Pole, print it or download it as text. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner schedules the whole holiday prep; this letter is the keepsake.</span></p>
+
+<div class="noprint">
+  <label for="fName">Child's name (required)</label>
+  <input id="fName" maxlength="40" placeholder="e.g. Emma" />
+  <label for="fAge">Age (1-17, optional)</label>
+  <input id="fAge" inputmode="numeric" placeholder="e.g. 8" />
+  <label for="fTown">Town (optional)</label>
+  <input id="fTown" maxlength="40" placeholder="e.g. Lyon" />
+  <label for="fDeed">One nice thing they did (optional)</label>
+  <input id="fDeed" maxlength="140" placeholder="e.g. helped her little brother with his homework" />
+  <label for="fWish">Their wish for Christmas (optional)</label>
+  <input id="fWish" maxlength="140" placeholder="e.g. a bicycle" />
+  <p class="err" id="err"></p>
+  <p style="margin-top:1.2rem">
+    <button class="secondary" id="printBtn">Print the letter</button>
+    <button class="secondary" id="txtBtn">Download as text</button>
+  </p>
+</div>
+
+<h2 class="noprint">Preview</h2>
+<div id="letter">
+  <p class="date" id="lDate"></p>
+  <p id="lGreet"></p>
+  <div id="lBody"></div>
+  <p id="lClose"></p>
+  <p class="sig" id="lSig"></p>
+</div>
+
+<p class="note noprint">The letter is dated December 7, 2026 and written from the North Pole. Empty optional fields are simply skipped. The text file export uses plain UTF-8 with LF line endings.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var lastLetter = null;
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function render() {
+    var err = document.getElementById('err');
+    err.textContent = '';
+    try {
+      lastLetter = LetterCore.buildLetter({
+        name: document.getElementById('fName').value,
+        age: document.getElementById('fAge').value,
+        town: document.getElementById('fTown').value,
+        deed: document.getElementById('fDeed').value,
+        wish: document.getElementById('fWish').value
+      });
+    } catch (e) { err.textContent = e.message; return; }
+    document.getElementById('lDate').textContent = lastLetter.dateLine;
+    document.getElementById('lGreet').textContent = lastLetter.greeting;
+    document.getElementById('lBody').innerHTML = lastLetter.paragraphs.map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('');
+    document.getElementById('lClose').textContent = lastLetter.closing;
+    document.getElementById('lSig').textContent = lastLetter.signature;
+  }
+  ['fName', 'fAge', 'fTown', 'fDeed', 'fWish'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', render);
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { render(); window.print(); });
+  document.getElementById('txtBtn').addEventListener('click', function () {
+    render();
+    if (!lastLetter) return;
+    var blob = new Blob([LetterCore.toTxt(lastLetter)], { type: 'text/plain' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'letter-from-santa.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
