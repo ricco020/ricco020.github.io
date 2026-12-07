@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Advent calendar generator 2026: printable 24 doors, no sign-up</title>
+<meta name="description" content="Free advent calendar generator for December 2026. Build a printable 24-door calendar (Dec 1-24) with your own ideas behind each door, in your browser: no account, no email. Printable grid and CSV export. For the query \"advent calendar generator\" or \"printable advent calendar 2026\"." />
+<link rel="canonical" href="https://ricco020.github.io/advent-calendar-generator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=text] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 16rem; max-width: 100%; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  .doors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 1rem; }
+  .door { border: 2px solid #1a73e8; border-radius: 8px; padding: 0.5rem 0.3rem; text-align: center; min-height: 4.2rem; background: #fff; color: #222; }
+  .door .num { font-size: 1.3rem; font-weight: 700; display: block; }
+  .door .dt { font-size: 0.72rem; color: #555; display: block; }
+  .door .idea { font-size: 0.72rem; display: block; margin-top: 0.2rem; word-break: break-word; }
+  @media (max-width: 600px) { .doors { grid-template-columns: repeat(4, 1fr); } }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; } .door { border-color: #000; } }
+</style>
+</head>
+<body>
+
+<h1>Advent calendar generator 2026: 24 printable doors, no sign-up</h1>
+<p class="subtitle">A free advent calendar generator for December 2026. Build a 24-door calendar (December 1 to 24), optionally put your own idea behind each door, then print it or export it. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The calendar counts down the days; the planner keeps the gift list with a budget per person, the cards and the dinner plan, so the whole season is covered.</span></p>
+
+<div class="noprint">
+<label for="title">Calendar title</label>
+<input type="text" id="title" value="Advent Calendar 2026" maxlength="60" />
+
+<label for="ideas">Ideas behind the doors, one per line (optional, up to 24)</label>
+<textarea id="ideas" rows="5" placeholder="Hot chocolate night&#10;Bake cookies&#10;Watch a holiday movie"></textarea>
+
+<p style="margin-top:0.8rem">
+<label style="display:inline; font-weight:400"><input type="checkbox" id="shuf" /> Shuffle ideas across doors</label>
+</p>
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Generate the calendar</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 id="outTitle">Advent Calendar 2026</h2>
+<div class="doors" id="doors"></div>
+
+<p class="note noprint">Door 1 opens on December 1, 2026 (a Tuesday); door 24 on Christmas Eve. Ideas are assigned in order unless you shuffle. The CSV lists door, date, weekday and idea.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('genBtn');
+  btn.addEventListener('click', function () {
+    var title = document.getElementById('title').value.trim() || 'Advent Calendar 2026';
+    var ideas = parseIdeas(document.getElementById('ideas').value);
+    if (ideas.length > 24) {
+      document.getElementById('msg').textContent = '24 ideas max, got ' + ideas.length + '.';
+      document.getElementById('msg').className = 'err';
+      return;
+    }
+    var doors = buildCalendar(2026, ideas, document.getElementById('shuf').checked);
+    document.getElementById('outTitle').textContent = title;
+    var host = document.getElementById('doors');
+    host.innerHTML = '';
+    doors.forEach(function (d) {
+      var el = document.createElement('div');
+      el.className = 'door';
+      var num = document.createElement('span'); num.className = 'num'; num.textContent = d.door;
+      var dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = d.weekday + ' ' + d.dateStr;
+      el.appendChild(num); el.appendChild(dt);
+      if (d.idea) { var id = document.createElement('span'); id.className = 'idea'; id.textContent = d.idea; el.appendChild(id); }
+      host.appendChild(el);
+    });
+    document.getElementById('msg').textContent = '24 doors ready.';
+    document.getElementById('msg').className = 'ok';
+    window.__lastDoors = doors;
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    var doors = window.__lastDoors || buildCalendar(2026, parseIdeas(document.getElementById('ideas').value), document.getElementById('shuf').checked);
+    var blob = new Blob([toCsv(doors)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'advent-calendar-2026.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>
