@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas shopping list generator: printable, budget per person, no sign-up</title>
+<meta name="description" content="Free Christmas shopping list generator. Enter gifts as person, gift, price lines, set a total budget, track what is bought, print or export CSV. Runs in your browser: no account, no email. For the query \"christmas shopping list printable\" or \"christmas shopping list free\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-shopping-list-generator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=text] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 10rem; max-width: 100%; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #bbb; padding: 0.35rem 0.55rem; text-align: left; font-size: 0.95rem; }
+  th { background: rgba(127,127,127,0.15); }
+  .bought { text-decoration: line-through; color: #888; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; } th, td { border-color: #000; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas shopping list generator: budget per person, printable, no sign-up</h1>
+<p class="subtitle">A free Christmas shopping list maker. Type one gift per line as <code>person, gift, price</code>, set your total budget, tick what you already bought, then print the list or export it. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The list tracks what is left to buy; the planner keeps the gift list with a budget per person, the cards and the dinner plan on paper.</span></p>
+
+<div class="noprint">
+<label for="lines">Your gifts, one per line: person, gift, price</label>
+<textarea id="lines" rows="7" placeholder="Emma, wool socks, 12.50&#10;Emma, cookbook, 24&#10;Liam, board game, 39.99&#10;# a line starting with # is ignored"></textarea>
+
+<label for="budget">Total budget (optional, e.g. 200)</label>
+<input type="text" id="budget" maxlength="10" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Build the list</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2>Shopping list</h2>
+<p id="summary" class="note"></p>
+<table id="tbl" class="noprint-head">
+<thead><tr><th>Bought</th><th>Person</th><th>Gift</th><th>Price</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<p id="perperson" class="note"></p>
+<p id="rejected" class="err"></p>
+
+<p class="note noprint">Lines with fewer than 3 fields or a bad price are rejected and listed in red. Max 500 gifts. The CSV lists person, gift and price with CRLF line endings.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var items = [];
+  function render() {
+    var tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    for (var i = 0; i < items.length; i++) {
+      (function (idx) {
+        var it = items[idx];
+        var tr = document.createElement('tr');
+        var td0 = document.createElement('td');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!it.bought;
+        cb.addEventListener('change', function () { it.bought = cb.checked; renderRow(tr, it); updateSummary(); });
+        td0.appendChild(cb);
+        tr.appendChild(td0);
+        [it.person, it.gift, ShoppingCore.fmt(it.priceCents)].forEach(function (v) {
+          var td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        renderRow(tr, it);
+        tbody.appendChild(tr);
+      })(i);
+    }
+    updateSummary();
+  }
+  function renderRow(tr, it) {
+    tr.className = it.bought ? 'bought' : '';
+  }
+  function updateSummary() {
+    var raw = document.getElementById('budget').value;
+    var budgetCents = ShoppingCore.parsePrice(raw);
+    var s = ShoppingCore.summarize(items, budgetCents);
+    var bought = 0, boughtCents = 0;
+    for (var i = 0; i < items.length; i++) { if (items[i].bought) { bought++; boughtCents += items[i].priceCents; } }
+    var msg = items.length + ' gift(s), total ' + ShoppingCore.fmt(s.total) + (budgetCents !== null ? ', budget ' + ShoppingCore.fmt(s.budget) + ', remaining ' + ShoppingCore.fmt(s.remaining) + (s.over ? ' (OVER BUDGET)' : '') : '') + ', ' + bought + ' bought (' + ShoppingCore.fmt(boughtCents) + ').';
+    var el = document.getElementById('summary');
+    el.textContent = msg;
+    el.className = s.over ? 'err' : 'note';
+    var pp = [];
+    Object.keys(s.perPerson).sort().forEach(function (p) { pp.push(p + ': ' + ShoppingCore.fmt(s.perPerson[p])); });
+    document.getElementById('perperson').textContent = pp.length ? 'Per person: ' + pp.join(' | ') : '';
+  }
+  document.getElementById('genBtn').addEventListener('click', function () {
+    var r = ShoppingCore.parseLines(document.getElementById('lines').value);
+    items = r.items;
+    document.getElementById('rejected').textContent = r.rejected.length ? 'Rejected lines (' + r.rejected.length + '): ' + r.rejected.slice(0, 5).join(' / ') + (r.rejected.length > 5 ? ' ...' : '') : '';
+    document.getElementById('msg').textContent = '';
+    render();
+  });
+  document.getElementById('budget').addEventListener('input', updateSummary);
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    var blob = new Blob([ShoppingCore.toCsv(items)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-shopping-list.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>
