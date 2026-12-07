@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas card tracker: printable list, no sign-up</title>
+<meta name="description" content="Free printable Christmas card tracker. List each recipient with address and note, tick card sent and card received, see the counts, print or export CSV. Runs in your browser: no account, no email. For the query \"christmas card tracker\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-card-tracker/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: 0.45rem 0.6rem; text-align: left; font-size: 0.95rem; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #2a2a2a; } }
+  td.c { text-align: center; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  #summary { font-weight: 600; margin-top: 0.8rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; max-width: none; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas card tracker: printable, no sign-up</h1>
+<p class="subtitle">A free printable tracker for your Christmas cards. List one recipient per line as name | address | note, then tick card sent and card received as the season goes. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner has the card and gift checklist pages; this tool tracks who got what.</span></p>
+
+<div class="noprint">
+<label for="rows">Recipients, one per line: name | address | note</label>
+<textarea id="rows" rows="8" placeholder="Emma Laurent | 12 rue des Lilas, Paris | goddaughter&#10;# a line starting with # is ignored"></textarea>
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Build the tracker</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 id="outTitle">Card tracker</h2>
+<p id="summary"></p>
+<table id="tbl" class="noprint-view">
+<thead><tr><th>#</th><th>Name</th><th>Address</th><th>Note</th><th class="c">Sent</th><th class="c">Received</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+
+<p class="note noprint">Tick the Sent and Received boxes in the table; the summary and the CSV follow. The CSV lists name,address,note,card_sent,card_received with CRLF line endings. Max 200 recipients.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var rows = [];
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function renderSummary() {
+    var c = CardTrackerCore.counts(rows);
+    document.getElementById('summary').textContent = c.total + ' recipients - ' + c.sent + ' sent (' + c.remaining + ' remaining) - ' + c.received + ' received';
+  }
+  function render() {
+    var msg = document.getElementById('msg');
+    rows = CardTrackerCore.parseRows(document.getElementById('rows').value);
+    if (rows.length === 0) { msg.textContent = 'Add at least one recipient name.'; msg.className = 'err'; document.getElementById('tbody').innerHTML = ''; renderSummary(); return; }
+    msg.textContent = ''; msg.className = '';
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      (function (i) {
+        var r = rows[i];
+        html += '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.address) + '</td><td>' + escapeHtml(r.note) + '</td>' +
+          '<td class="c"><input type="checkbox" data-i="' + i + '" data-f="sent"' + (r.sent ? ' checked' : '') + '></td>' +
+          '<td class="c"><input type="checkbox" data-i="' + i + '" data-f="received"' + (r.received ? ' checked' : '') + '></td></tr>';
+      })(i);
+    }
+    document.getElementById('tbody').innerHTML = html;
+    var boxes = document.querySelectorAll('#tbody input[type=checkbox]');
+    for (var b = 0; b < boxes.length; b++) {
+      boxes[b].addEventListener('change', function () {
+        CardTrackerCore.toggle(rows, parseInt(this.getAttribute('data-i'), 10), this.getAttribute('data-f'));
+        renderSummary();
+      });
+    }
+    renderSummary();
+  }
+  document.getElementById('genBtn').addEventListener('click', render);
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!rows.length) return;
+    var blob = new Blob([CardTrackerCore.toCsv(rows)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-card-tracker.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
