@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas place cards generator: printable table cards, no sign-up</title>
+<meta name="description" content="Free printable Christmas place cards generator. Type one guest per line, add the table name, choose copies and cards per sheet, then print the tent cards or export CSV. Runs in your browser: no account, no email. For the query \"christmas place cards free printable\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-place-cards-generator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=text] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 12rem; max-width: 100%; }
+  input[type=number] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 6rem; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  .sheet { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 1rem; }
+  .card { border: 2px solid #1a73e8; border-radius: 10px; padding: 0.9rem; min-height: 4.5rem; text-align: center; background: #fff; color: #222; }
+  .card .name { font-size: 1.15rem; font-weight: 700; display: block; word-break: break-word; }
+  .card .table { font-size: 0.8rem; color: #555; display: block; margin-top: 0.3rem; }
+  .card .fold { display: block; border-top: 1px dashed #999; margin-top: 0.5rem; font-size: 0.7rem; color: #999; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; max-width: none; } .card { border-color: #000; } .sheet { page-break-after: always; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas place cards generator: printable, no sign-up</h1>
+<p class="subtitle">A free printable Christmas place cards maker for the dinner table. Type one guest per line, add the table label, pick the copies and cards per sheet, then print the tent cards. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner has the seating plan; these cards go on the table.</span></p>
+
+<div class="noprint">
+<label for="names">Guests, one per line</label>
+<textarea id="names" rows="6" placeholder="Emma&#10;Liam&#10;Grandma Rose&#10;# a line starting with # is ignored"></textarea>
+
+<label for="table">Table label (printed small under each name)</label>
+<input type="text" id="table" value="Christmas dinner" maxlength="40" />
+
+<label for="copies">Copies per guest (1-10)</label>
+<input type="number" id="copies" value="1" min="1" max="10" />
+
+<label for="perSheet">Cards per printed sheet (2-20)</label>
+<input type="number" id="perSheet" value="10" min="2" max="20" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Generate the place cards</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 id="outTitle">Place cards</h2>
+<div id="sheets"></div>
+
+<p class="note noprint">Each card shows the guest name and the table label, with a dashed fold line. Cards are laid out 2 per row on the printed sheet, one sheet per page break. The CSV lists name,table with CRLF line endings. Max 200 guests.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var lastCards = [];
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function render() {
+    var names = PlaceCardsCore.parseNames(document.getElementById('names').value);
+    var table = document.getElementById('table').value.trim() || 'Christmas dinner';
+    var copies = Math.max(1, Math.min(10, parseInt(document.getElementById('copies').value, 10) || 1));
+    var perSheet = Math.max(2, Math.min(20, parseInt(document.getElementById('perSheet').value, 10) || 10));
+    var msg = document.getElementById('msg');
+    if (names.length === 0) { msg.textContent = 'Add at least one guest name.'; msg.className = 'err'; document.getElementById('sheets').innerHTML = ''; lastCards = []; return; }
+    msg.textContent = ''; msg.className = '';
+    var r = PlaceCardsCore.buildCards(names, table, copies, perSheet);
+    lastCards = r.cards;
+    var html = '';
+    for (var s = 0; s < r.sheets.length; s++) {
+      html += '<div class="sheet">';
+      for (var i = 0; i < r.sheets[s].length; i++) {
+        var c = r.sheets[s][i];
+        html += '<div class="card"><span class="name">' + escapeHtml(c.name) + '</span><span class="table">' + escapeHtml(c.table) + '</span><span class="fold">fold here</span></div>';
+      }
+      html += '</div>';
+    }
+    document.getElementById('sheets').innerHTML = html;
+  }
+  document.getElementById('genBtn').addEventListener('click', render);
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!lastCards.length) return;
+    var blob = new Blob([PlaceCardsCore.toCsv(lastCards)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-place-cards.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

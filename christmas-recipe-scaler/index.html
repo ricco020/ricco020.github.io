@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas recipe scaler: scale any recipe for more guests, printable</title>
+<meta name="description" content="Free Christmas recipe scaler calculator. Paste a recipe's ingredients with quantities, enter the original and wanted servings, and get every quantity scaled, printable or as CSV. No sign-up, runs in your browser. For the query \"recipe scaler calculator\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-recipe-scaler/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=number] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 6rem; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: rgba(127,127,127,0.15); }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; max-width: none; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas recipe scaler: scale up for more guests</h1>
+<p class="subtitle">A free recipe scaler calculator for the Christmas table. Paste the ingredients with their quantities, say how many people the recipe serves and how many guests you have, and every quantity is scaled. Print the scaled list or export it as CSV. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner has the Christmas menu and the guest list; this scaler does the maths on the recipes.</span></p>
+
+<div class="noprint">
+<label for="ings">Ingredients, one per line: name, quantity, unit</label>
+<textarea id="ings" rows="8" placeholder="Flour, 500, g&#10;Sugar, 250, g&#10;Eggs, 4, pieces&#10;Milk, 300, ml&#10;# a line starting with # is ignored"></textarea>
+
+<label for="fromS">Recipe serves (original)</label>
+<input type="number" id="fromS" value="4" min="1" max="1000" />
+
+<label for="toS">Your guests (wanted)</label>
+<input type="number" id="toS" value="8" min="1" max="1000" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Scale the recipe</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 id="outTitle">Scaled ingredients</h2>
+<div id="out"></div>
+
+<p class="note noprint">Quantities are rounded to 2 decimals and trailing zeros are stripped; a positive quantity never rounds to zero (minimum 0.01). Lines need at least a name and a positive number. Max 100 ingredients. The CSV lists ingredient, original_qty, unit, scaled_qty, servings_from, servings_to with CRLF line endings.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var lastResult = null, lastFrom = 4, lastTo = 8;
+  function render() {
+    var ings = RecipeScalerCore.parseIngredients(document.getElementById('ings').value);
+    var from = Math.max(1, Math.min(1000, parseInt(document.getElementById('fromS').value, 10) || 1));
+    var to = Math.max(1, Math.min(1000, parseInt(document.getElementById('toS').value, 10) || 1));
+    var msg = document.getElementById('msg');
+    if (ings.length === 0) { msg.textContent = 'Add at least one valid ingredient line (name, quantity, unit).'; msg.className = 'err'; document.getElementById('out').innerHTML = ''; lastResult = null; return; }
+    msg.textContent = ''; msg.className = '';
+    lastResult = RecipeScalerCore.scaleIngredients(ings, from, to);
+    lastFrom = from; lastTo = to;
+    var html = '<p class="note">Scaling factor: ' + from + ' &rarr; ' + to + ' servings (x' + RecipeScalerCore.formatQty(lastResult.factor) + ')</p>';
+    html += '<table><thead><tr><th>Ingredient</th><th>Original</th><th>Unit</th><th>Scaled</th></tr></thead><tbody>';
+    for (var i = 0; i < lastResult.rows.length; i++) {
+      var r = lastResult.rows[i];
+      html += '<tr><td>' + escapeHtml(r.name) + '</td><td>' + RecipeScalerCore.formatQty(r.qty) + '</td><td>' + escapeHtml(r.unit) + '</td><td><strong>' + RecipeScalerCore.formatQty(r.scaled) + '</strong></td></tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById('out').innerHTML = html;
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  document.getElementById('genBtn').addEventListener('click', render);
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    var blob = new Blob([RecipeScalerCore.toCsv(lastResult, lastFrom, lastTo)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-recipe-scaled.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
