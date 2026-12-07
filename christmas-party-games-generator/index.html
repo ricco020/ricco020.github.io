@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas party games generator: printable game cards, no sign-up</title>
+<meta name="description" content="Free printable Christmas party games generator. Pick how many games and a seed, get that many distinct game cards with how-to-play and materials, then print or export CSV. Runs in your browser: no account, no email. For the query \"christmas party games printable free\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-party-games-generator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  input[type=number] { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; width: 6rem; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  .sheet { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 1rem; }
+  .card { border: 2px solid #1a73e8; border-radius: 10px; padding: 0.9rem; background: #fff; color: #222; }
+  .card .name { font-size: 1.1rem; font-weight: 700; display: block; margin-bottom: 0.3rem; }
+  .card .how { display: block; font-size: 0.92rem; }
+  .card .mat { display: block; font-size: 0.8rem; color: #555; margin-top: 0.4rem; font-style: italic; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; max-width: none; } .card { border-color: #000; } .sheet { page-break-after: always; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas party games generator: printable, no sign-up</h1>
+<p class="subtitle">A free printable Christmas party games picker for adults, families, kids or large groups. Choose how many games and a seed, get that many distinct game cards with the rules and the materials needed, then print the cards or export CSV. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner has the party timeline; these cards fill the evening.</span></p>
+
+<div class="noprint">
+<label for="count">Number of games (1-40)</label>
+<input type="number" id="count" value="8" min="1" max="40" />
+
+<label for="seed">Seed (same seed = same games)</label>
+<input type="number" id="seed" value="2026" min="1" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Generate the game cards</button>
+<button class="secondary" id="printBtn">Print</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 id="outTitle">Game cards</h2>
+<div id="sheets"></div>
+
+<p class="note noprint">Each card shows the game name, how to play it and the materials. Cards are laid out 2 per row, one sheet per page break. The CSV lists game,how_to_play,materials with CRLF line endings. The bank has 40 games; a seed makes the draw reproducible so every guest gets the same set.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var lastGames = [];
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function render() {
+    var count = Math.max(1, Math.min(40, parseInt(document.getElementById('count').value, 10) || 1));
+    var seed = parseInt(document.getElementById('seed').value, 10) || 1;
+    var msg = document.getElementById('msg');
+    var games = PartyGamesCore.pickGames(count, seed);
+    lastGames = games;
+    msg.textContent = games.length + ' games picked.'; msg.className = '';
+    var perSheet = 6;
+    var html = '';
+    for (var s = 0; s < games.length; s += perSheet) {
+      html += '<div class="sheet">';
+      for (var i = s; i < Math.min(s + perSheet, games.length); i++) {
+        var g = games[i];
+        html += '<div class="card"><span class="name">' + (i + 1) + '. ' + escapeHtml(g.name) + '</span><span class="how">' + escapeHtml(g.how) + '</span><span class="mat">Materials: ' + escapeHtml(g.materials) + '</span></div>';
+      }
+      html += '</div>';
+    }
+    document.getElementById('sheets').innerHTML = html;
+  }
+  document.getElementById('genBtn').addEventListener('click', render);
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!lastGames.length) return;
+    var blob = new Blob([PartyGamesCore.toCsv(lastGames)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-party-games.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
