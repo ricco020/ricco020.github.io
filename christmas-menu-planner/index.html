@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas menu planner: printable menu card, no sign-up</title>
+<meta name="description" content="Free Christmas menu planner for December 2026: enter your dishes as course, dish lines, set the title, date and number of guests, and get a printable menu card. Runs in your browser: no account, no email. Printable and CSV export. For the queries \"christmas menu planner printable\" and \"christmas dinner menu planner\"." />
+<link rel="canonical" href="https://ricco020.github.io/christmas-menu-planner/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=text], input[type=number] { padding: 0.35rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; font: inherit; }
+  input[type=text] { width: 16rem; max-width: 100%; }
+  input[type=number] { width: 6rem; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .menu-card { border: 2px solid #999; border-radius: 10px; padding: 1.4rem 1.8rem; margin-top: 1rem; background: #fff; color: #222; }
+  @media (prefers-color-scheme: dark) { .menu-card { background: #222; color: #eee; } }
+  .menu-card h3 { text-align: center; margin: 0 0 0.2rem; font-size: 1.5rem; }
+  .menu-card .mdate { text-align: center; color: #666; margin: 0 0 1rem; }
+  .menu-card h4 { margin: 1rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; border-bottom: 1px solid #bbb; }
+  .menu-card ul { margin: 0.2rem 0 0.6rem; padding-left: 1.2rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+
+<h1>Christmas menu planner: printable menu card, no sign-up</h1>
+<p class="subtitle">Plan your December 2026 Christmas menu. Add each dish as a <code>course, dish</code> line, set the title, date and guest count, and print the menu card for the table. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner adds the printable gift list with budget, the menu page, the cards and the Advent countdown, so the whole holiday is covered.</span></p>
+
+<div class="noprint">
+<label for="mtitle">Menu title</label>
+<input type="text" id="mtitle" value="Christmas Dinner 2026" maxlength="80" />
+
+<label for="mdate">Date</label>
+<input type="text" id="mdate" value="December 25, 2026" maxlength="30" />
+
+<label for="mguests">Guests</label>
+<input type="number" id="mguests" value="8" min="1" max="500" step="1" />
+
+<label for="dishes">Dishes, one per line: course, dish</label>
+<textarea id="dishes" rows="8" placeholder="Starter, Shrimp cocktail&#10;Main, Roast turkey with gravy&#10;Side, Roast potatoes&#10;Side, Green beans&#10;Dessert, Christmas pudding&#10;Dessert, Mince pies">Starter, Shrimp cocktail
+Main, Roast turkey with gravy
+Side, Roast potatoes
+Side, Brussels sprouts
+Dessert, Christmas pudding
+Dessert, Mince pies</textarea>
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Build menu card</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 class="noprint">Result</h2>
+<div id="result"></div>
+<p class="noprint">
+<button class="secondary" id="copyBtn">Copy menu</button>
+<button class="secondary" id="csvBtn">Download CSV</button>
+<button class="secondary" id="printBtn">Print</button>
+</p>
+
+<h2>How it works</h2>
+<p>Each line of the form <code>course, dish</code> becomes one dish. Lines are grouped under their course in the order you first enter them, so put the starter first and the dessert last. The menu card shows the title, date and guest count above the courses, formatted to print on one A4 or Letter page and place on the table. Lines without a comma, with an empty course or dish, or beyond 200 dishes are rejected and listed, never silently dropped.</p>
+<p class="note">Your menu is kept in this browser's local storage only, so a reload does not lose it.</p>
+
+<footer>
+Free tool on <a href="https://ricco020.github.io/">ricco020.github.io</a> (source in the <a href="https://github.com/ricco020/ricco020.github.io">hub repository</a>). No account, no tracking, no data leaves your browser. The planner link above is our own product sold on tidysheets.shop.
+</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var mtitleEl = document.getElementById('mtitle');
+  var mdateEl = document.getElementById('mdate');
+  var mguestsEl = document.getElementById('mguests');
+  var dishesEl = document.getElementById('dishes');
+  var msgEl = document.getElementById('msg');
+  var resultEl = document.getElementById('result');
+
+  try {
+    mtitleEl.value = localStorage.getItem('cmp_title') || mtitleEl.value;
+    mdateEl.value = localStorage.getItem('cmp_date') || mdateEl.value;
+    mguestsEl.value = localStorage.getItem('cmp_guests') || mguestsEl.value;
+    dishesEl.value = localStorage.getItem('cmp_dishes') || dishesEl.value;
+  } catch (e) {}
+  function save() {
+    try {
+      localStorage.setItem('cmp_title', mtitleEl.value);
+      localStorage.setItem('cmp_date', mdateEl.value);
+      localStorage.setItem('cmp_guests', mguestsEl.value);
+      localStorage.setItem('cmp_dishes', dishesEl.value);
+    } catch (e) {}
+  }
+  [mtitleEl, mdateEl, mguestsEl, dishesEl].forEach(function (el) { el.addEventListener('input', save); });
+
+  var last = null;
+
+  function esc(s) { return String(s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]; }); }
+
+  function render(menu) {
+    var html = '<div class="menu-card"><h3>' + esc(menu.title) + '</h3>';
+    var sub = [];
+    if (menu.date) sub.push(esc(menu.date));
+    sub.push('Table of ' + menu.guests);
+    html += '<p class="mdate">' + sub.join(' &middot; ') + '</p>';
+    menu.courses.forEach(function (c) {
+      html += '<h4>' + esc(c.name) + '</h4><ul>';
+      c.dishes.forEach(function (d) { html += '<li>' + esc(d) + '</li>'; });
+      html += '</ul>';
+    });
+    html += '</div>';
+    resultEl.innerHTML = html;
+  }
+
+  function gen() {
+    var parsed;
+    try { parsed = MenuCore.parseMenu(dishesEl.value); }
+    catch (e) { msgEl.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
+    var menu;
+    try { menu = MenuCore.buildMenu(mtitleEl.value, mdateEl.value, mguestsEl.value, parsed.items); }
+    catch (e) { msgEl.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
+    last = { menu: menu, rejected: parsed.rejected };
+    render(menu);
+    var note = parsed.rejected.length ? ' (' + parsed.rejected.length + ' line(s) rejected)' : '';
+    msgEl.innerHTML = '<span class="ok">' + menu.dishCount + ' dish(es) in ' + menu.courses.length + ' course(s)' + note + '.</span>';
+  }
+
+  document.getElementById('genBtn').addEventListener('click', gen);
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!last) return;
+    var txt = [last.menu.title, last.menu.date + ' - table of ' + last.menu.guests, ''];
+    last.menu.courses.forEach(function (c) {
+      txt.push(c.name.toUpperCase());
+      c.dishes.forEach(function (d) { txt.push('  ' + d); });
+    });
+    if (navigator.clipboard) navigator.clipboard.writeText(txt.join('\n'));
+  });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!last) return;
+    var blob = new Blob([MenuCore.menuToCsv(last.menu)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'christmas-menu-planner.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
