@@ -20,7 +20,7 @@
 </head>
 <body>
 <h1>EU VAT number checker</h1>
-<p>Check a VAT number before invoicing a business customer or applying the EU reverse charge. The live check asks the European Commission VIES service and returns the registered name and address when the member state discloses them. Need it inside your own app? <a class="cta" href="https://vat.hostpilote.com/">Use the VAT Number API</a></p>
+<p>Check a VAT number before invoicing a business customer or applying the EU reverse charge. The live check asks the European Commission VIES service and returns the registered name and address when the member state discloses them. Need it inside your own app? <a class="cta" href="https://vatnumberapi.com/">Use the VAT Number API</a></p>
 <p><input id="v" value="IE6388047V" aria-label="VAT number" /><br />
 <button onclick="liveCheck()">Live VIES check</button><button onclick="offCheck()">Checksum only (offline)</button></p>
 <pre id="out">Result appears here.</pre>
@@ -53,7 +53,7 @@ function checksum(v){const cc=v.slice(0,2),n=v.slice(2);if(!/^\d+$/.test(n))retu
  if(cc==='AU'){if(n.length!==11)return false;d[0]-=1;return [10,1,3,5,7,9,11,13,15,17,19].reduce((a,w,i)=>a+w*d[i],0)%89===0}
  return null}
 function offCheck(){const v=norm(document.getElementById('v').value),c=checksum(v);document.getElementById('out').textContent=JSON.stringify({normalized:v,checksum_valid:c,note:c===null?'No offline checksum for this country, use the live check':undefined},null,2)}
-async function liveCheck(){const o=document.getElementById('out');o.textContent='Checking VIES...';try{const r=await fetch('https://vat.hostpilote.com/v1/check?vat='+encodeURIComponent(document.getElementById('v').value));o.textContent=JSON.stringify(await r.json(),null,2)}catch(e){o.textContent='Network error, retry.'}}
+async function liveCheck(){const o=document.getElementById('out');o.textContent='Checking VIES...';try{const r=await fetch('https://vatnumberapi.com/v1/check?vat='+encodeURIComponent(document.getElementById('v').value));o.textContent=JSON.stringify(await r.json(),null,2)}catch(e){o.textContent='Network error, retry.'}}
 </script>
 </body>
 </html>
