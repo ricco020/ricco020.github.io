@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Elf name generator: your official Christmas elf name, printable certificate, no sign-up</title>
+<meta name="description" content="Free Christmas elf name generator: type a name, get the official North Pole elf name, title and certificate number. Deterministic, no account, no email, printable elf certificate and CSV export. For the queries \"elf name generator christmas\" and \"christmas elf name generator printable\"." />
+<link rel="canonical" href="https://ricco020.github.io/elf-name-generator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  input[type=text] { padding: 0.35rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; font: inherit; width: 16rem; max-width: 100%; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .cert { border: 3px double #999; border-radius: 10px; padding: 1.4rem 1.8rem; margin-top: 1rem; background: #fff; color: #222; text-align: center; }
+  @media (prefers-color-scheme: dark) { .cert { background: #222; color: #eee; } }
+  .cert h3 { margin: 0.2rem 0; font-size: 1.6rem; }
+  .cert .elf { font-size: 2rem; font-weight: 700; margin: 0.6rem 0; }
+  .cert .cid { font-family: ui-monospace, monospace; font-size: 0.85rem; color: #666; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+
+<h1>Elf name generator: your official Christmas elf name</h1>
+<p class="subtitle">Type any name and the North Pole registry returns its official elf name, workshop title and certificate number. The mapping is deterministic: the same name always gets the same elf name, so the certificate is reproducible. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner adds the printable gift list with budget, the menu page, the cards and the Advent countdown, so the whole holiday is covered.</span></p>
+
+<div class="noprint">
+<label for="pname">Name to elf-ify</label>
+<input type="text" id="pname" value="Eric" maxlength="60" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="genBtn">Get my elf name</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 class="noprint">Result</h2>
+<div id="result"></div>
+<p class="noprint">
+<button class="secondary" id="copyBtn">Copy certificate</button>
+<button class="secondary" id="csvBtn">Download CSV</button>
+<button class="secondary" id="printBtn">Print</button>
+</p>
+
+<h2>How it works</h2>
+<p>Each letter of the name maps to one elf syllable (A becomes Ael, B becomes Bram, and so on). The first six letters build the elf name, the first letter also sets the workshop title, and a hash of the name gives the certificate number, so two children with the same first name get the same elf name and the same certificate. Names are cleaned to letters only, capped at 30 letters, and an empty name is rejected with an explicit message.</p>
+<p class="note">The name is kept in this browser's local storage only, so a reload does not lose it.</p>
+
+<footer>
+Free tool on <a href="https://ricco020.github.io/">ricco020.github.io</a> (source in the <a href="https://github.com/ricco020/ricco020.github.io">hub repository</a>). No account, no tracking, no data leaves your browser. The planner link above is our own product sold on tidysheets.shop.
+</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var pnameEl = document.getElementById('pname');
+  var msgEl = document.getElementById('msg');
+  var resultEl = document.getElementById('result');
+
+  try { pnameEl.value = localStorage.getItem('eng_name') || pnameEl.value; } catch (e) {}
+  pnameEl.addEventListener('input', function () {
+    try { localStorage.setItem('eng_name', pnameEl.value); } catch (e) {}
+  });
+
+  var last = null;
+
+  function esc(s) { return String(s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]; }); }
+
+  function render(cert) {
+    resultEl.innerHTML = '<div class="cert">' +
+      '<p>This certifies that</p><h3>' + esc(cert.name) + '</h3>' +
+      '<p>is officially known at the North Pole as</p><p class="elf">' + esc(cert.elfName) + '</p>' +
+      '<p>holding the title of <strong>' + esc(cert.title) + '</strong></p>' +
+      '<p class="cid">' + esc(cert.certId) + ' &middot; issued ' + esc(cert.issued) + '</p></div>';
+  }
+
+  function gen() {
+    var cert;
+    try { cert = ElfCore.buildCertificate(pnameEl.value); }
+    catch (e) { msgEl.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
+    last = cert;
+    render(cert);
+    msgEl.innerHTML = '<span class="ok">Elf name assigned.</span>';
+  }
+
+  document.getElementById('genBtn').addEventListener('click', gen);
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!last) return;
+    var txt = last.name + ' is officially ' + last.elfName + ', ' + last.title + ' (' + last.certId + ')';
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+  });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!last) return;
+    var blob = new Blob([ElfCore.certificateToCsv(last)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'elf-name-certificate.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
