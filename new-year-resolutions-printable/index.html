@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>New Year's resolutions printable worksheet 2027: goals, why, first step, no sign-up</title>
+<meta name="description" content="Free printable New Year's resolutions worksheet for 2027: each goal with why it matters and the first small step, plus a 12-month check-in grid, print or CSV export. Runs in your browser: no account, no email. For the query \"new year's resolutions printable\"." />
+<link rel="canonical" href="https://ricco020.github.io/new-year-resolutions-printable/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #999; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; font-size: 0.92rem; }
+  th { background: rgba(127,127,127,0.15); }
+  input[type="text"] { width: 100%; box-sizing: border-box; padding: 0.3rem 0.4rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; background: transparent; color: inherit; }
+  .grid td { text-align: center; }
+  textarea { width: 100%; max-width: 560px; min-height: 4rem; padding: 0.5rem 0.6rem; font: inherit; border: 1px solid #999; border-radius: 5px; background: transparent; color: inherit; }
+  .note { font-size: 0.9rem; color: #666; }
+  #prog { font-weight: 700; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print {
+    .noprint { display: none; }
+    body { background: #fff; color: #000; max-width: none; }
+    th, td { border-color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<h1>New Year's resolutions worksheet 2027</h1>
+<p class="subtitle">A free printable resolutions sheet: write each goal, why it matters to you, and the first small step, then tick a box each month you keep it up. Print it and pin it where you will see it. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The planner schedules December; this sheet keeps your January promises on track.</span></p>
+
+<div class="noprint">
+<p style="margin-top:1.2rem">
+<button class="secondary" id="printBtn">Print the worksheet</button>
+<button class="secondary" id="csvBtn">Export CSV</button>
+<span id="prog"></span>
+</p>
+</div>
+
+<h2>Resolutions <span class="note" id="prog2"></span></h2>
+<table id="sheet">
+  <thead><tr><th>#</th><th>My goal</th><th>Why it matters</th><th>First small step</th><th class="noprint">Remove</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2 class="noprint">Add a resolution</h2>
+<div class="noprint">
+<textarea id="custom" placeholder="One goal per line: goal | why it matters | first small step (max 12 rows)"></textarea>
+<p style="margin-top:0.6rem"><button class="secondary" id="addBtn">Add</button> <span class="note" id="addMsg"></span></p>
+</div>
+
+<h2>2027 check-ins</h2>
+<table class="grid" id="grid">
+  <thead><tr><th>Goal</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<p class="note noprint">Tick a month when you kept the resolution that month. The CSV exports year, goal, why, first step and the 12 yes/no check-ins with CRLF line endings.</p>
+
+<footer>Free tool, no sign-up, no tracking. Part of the open tools hub at <a href="https://ricco020.github.io/">ricco020.github.io</a>.</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var YEAR = 2027;
+  var rows = Resolutions.defaultRows();
+  var tbody = document.querySelector('#sheet tbody');
+  var gridBody = document.querySelector('#grid tbody');
+  var gridHead = document.querySelector('#grid thead tr');
+
+  Resolutions.MONTHS.forEach(function (m) {
+    var th = document.createElement('th'); th.textContent = m; gridHead.appendChild(th);
+  });
+
+  function render() {
+    tbody.innerHTML = '';
+    rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      var tdN = document.createElement('td'); tdN.textContent = String(i + 1);
+      var tdG = document.createElement('td'); var inpG = document.createElement('input');
+      inpG.type = 'text'; inpG.value = r.goal; inpG.maxLength = 60;
+      inpG.addEventListener('change', function () { rows[i].goal = inpG.value; renderGrid(); });
+      tdG.appendChild(inpG);
+      var tdW = document.createElement('td'); var inpW = document.createElement('input');
+      inpW.type = 'text'; inpW.value = r.why; inpW.maxLength = 120;
+      inpW.addEventListener('change', function () { rows[i].why = inpW.value; });
+      tdW.appendChild(inpW);
+      var tdS = document.createElement('td'); var inpS = document.createElement('input');
+      inpS.type = 'text'; inpS.value = r.step; inpS.maxLength = 120;
+      inpS.addEventListener('change', function () { rows[i].step = inpS.value; });
+      tdS.appendChild(inpS);
+      var tdR = document.createElement('td'); tdR.className = 'noprint';
+      var btn = document.createElement('button'); btn.className = 'secondary'; btn.textContent = 'Remove';
+      btn.addEventListener('click', function () { rows = Resolutions.removeRow(rows, i); render(); renderGrid(); });
+      tdR.appendChild(btn);
+      tr.appendChild(tdN); tr.appendChild(tdG); tr.appendChild(tdW); tr.appendChild(tdS); tr.appendChild(tdR);
+      tbody.appendChild(tr);
+    });
+    var p = Resolutions.progress(rows);
+    document.getElementById('prog').textContent = p.total ? (p.done + '/' + p.total + ' check-ins ticked') : '';
+    document.getElementById('prog2').textContent = '(' + rows.length + '/' + Resolutions.MAX_ROWS + ')';
+    renderGrid();
+  }
+
+  function renderGrid() {
+    gridBody.innerHTML = '';
+    rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      var tdG = document.createElement('td'); tdG.textContent = r.goal || '(empty goal)';
+      tr.appendChild(tdG);
+      r.checks.forEach(function (c, m) {
+        var td = document.createElement('td');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = c;
+        cb.addEventListener('change', function () { rows = Resolutions.setCheck(rows, i, m, cb.checked); render(); });
+        td.appendChild(cb); tr.appendChild(td);
+      });
+      gridBody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('addBtn').addEventListener('click', function () {
+    var res = { rows: rows, added: 0, rejected: 0 };
+    document.getElementById('custom').value.split(/\r?\n/).forEach(function (line) {
+      var parts = line.split('|').map(function (s) { return s.trim(); });
+      if (!parts[0]) return;
+      var r = Resolutions.addRow(res.rows, parts[0], parts[1] || '', parts[2] || '');
+      res.rows = r.rows; res.added += r.added; res.rejected += r.rejected;
+    });
+    rows = res.rows;
+    document.getElementById('addMsg').textContent = res.added + ' added, ' + res.rejected + ' rejected';
+    render();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    var blob = new Blob([Resolutions.toCsv(rows, YEAR)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'resolutions-2027.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
