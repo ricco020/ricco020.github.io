@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EU VAT number checker: VIES lookup plus UK, Swiss, Norwegian and Australian checksums</title>
+<meta name="description" content="Free EU VAT number checker: live VIES lookup for the 27 EU states with company name and address, and an in-browser checksum check for FR, GB, NO, CH and AU numbers. No sign-up." />
+<link rel="canonical" href="https://ricco020.github.io/eu-vat-number-checker/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 Georgia, "Times New Roman", serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; } h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid #999; }
+  input { font: 600 1.1rem monospace; padding: .6rem; width: 100%; max-width: 420px; box-sizing: border-box; }
+  button { font: 600 1rem sans-serif; padding: .65rem 1.1rem; margin: .4rem .3rem 0 0; cursor: pointer; }
+  .cta { display: inline-block; background: #c2410c; color: #fff; padding: .7rem 1.3rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+  pre { background: #111; color: #eee; padding: .8rem; overflow: auto; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #999; padding: .4rem; text-align: left; }
+</style>
+</head>
+<body>
+<h1>EU VAT number checker</h1>
+<p>Check a VAT number before invoicing a business customer or applying the EU reverse charge. The live check asks the European Commission VIES service and returns the registered name and address when the member state discloses them. Need it inside your own app? <a class="cta" href="https://vat.hostpilote.com/">Use the VAT Number API</a></p>
+<p><input id="v" value="IE6388047V" aria-label="VAT number" /><br />
+<button onclick="liveCheck()">Live VIES check</button><button onclick="offCheck()">Checksum only (offline)</button></p>
+<pre id="out">Result appears here.</pre>
+<h2>What the result means</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>registry_status: valid</td><td>VIES confirms the number is active for intra-EU trade today</td></tr>
+<tr><td>registry_status: invalid</td><td>Not registered for intra-EU supplies: charge local VAT, do not apply reverse charge</td></tr>
+<tr><td>registry_status: unavailable</td><td>The national server is busy or offline (MS_MAX_CONCURRENT_REQ). Retry later, it says nothing about the number</td></tr>
+<tr><td>checksum_valid: false</td><td>A digit is mistyped. Germany and Spain never return name and address, so a typo check matters there</td></tr>
+</table>
+<h2>Checksum rules used offline</h2>
+<table>
+<tr><th>Country</th><th>Rule</th></tr>
+<tr><td>FR</td><td>key = (12 + 3 x (SIREN mod 97)) mod 97</td></tr>
+<tr><td>GB, XI</td><td>weights 8..2 on 7 digits plus last two digits, mod 97 = 0, or +55 mod 97 = 0</td></tr>
+<tr><td>NO</td><td>MOD11, weights 3 2 7 6 5 4 3 2</td></tr>
+<tr><td>CH</td><td>UID MOD11, weights 5 4 3 2 7 6 5 4 (CHE prefix accepted)</td></tr>
+<tr><td>AU</td><td>ABN: first digit minus 1, weights 10 1 3 5 7 9 11 13 15 17 19, mod 89 = 0</td></tr>
+</table>
+<p>Source code of the offline rules: <a href="https://gitlab.com/ler.eric/eu-vat-number-validator">eu-vat-number-validator</a>. Greece uses the prefix EL in VIES, the tool converts GR automatically.</p>
+<script>
+function norm(s){s=s.toUpperCase().replace(/[\s.\-]/g,'');if(s.startsWith('CHE'))s='CH'+s.slice(3);if(s.startsWith('GR'))s='EL'+s.slice(2);return s}
+function mod11(d,w){let r=11-w.reduce((a,x,i)=>a+x*d[i],0)%11;if(r===11)r=0;return r!==10&&r===d[8]}
+function checksum(v){const cc=v.slice(0,2),n=v.slice(2);if(!/^\d+$/.test(n))return null;const d=[...n].map(Number);
+ if(cc==='FR')return n.length===11&&Number(n.slice(0,2))===(12+3*(Number(n.slice(2))%97))%97;
+ if(cc==='GB'||cc==='XI'){if(n.length!==9&&n.length!==12)return false;const s=[8,7,6,5,4,3,2].reduce((a,w,i)=>a+w*d[i],0)+Number(n.slice(7,9));return s%97===0||(s+55)%97===0}
+ if(cc==='NO')return n.length>=9&&mod11(d,[3,2,7,6,5,4,3,2]);
+ if(cc==='CH')return n.length>=9&&mod11(d,[5,4,3,2,7,6,5,4]);
+ if(cc==='AU'){if(n.length!==11)return false;d[0]-=1;return [10,1,3,5,7,9,11,13,15,17,19].reduce((a,w,i)=>a+w*d[i],0)%89===0}
+ return null}
+function offCheck(){const v=norm(document.getElementById('v').value),c=checksum(v);document.getElementById('out').textContent=JSON.stringify({normalized:v,checksum_valid:c,note:c===null?'No offline checksum for this country, use the live check':undefined},null,2)}
+async function liveCheck(){const o=document.getElementById('out');o.textContent='Checking VIES...';try{const r=await fetch('https://vat.hostpilote.com/v1/check?vat='+encodeURIComponent(document.getElementById('v').value));o.textContent=JSON.stringify(await r.json(),null,2)}catch(e){o.textContent='Network error, retry.'}}
+</script>
+</body>
+</html>
