@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Netflix VPN block in December 2026: why it happens, and the leak test that tells you if your VPN is detectable</title>
-<meta name="description" content="Why Netflix blocks VPNs in December 2026 (IP blocklists plus leak detection), what the terms say, and how to run a one-click IP/WebRTC/DNS leak test to know whether your VPN is detectable. Aimed at the queries \"netflix vpn block\", \"netflix blocks vpn\" and \"netflix bloquea vpn\"." />
+<meta name="description" content="Why Netflix blocks VPNs in December 2026 (IP blocklists plus leak detection), what the terms say, and how to run a one-click IP/WebRTC/DNS leak test to know whether your VPN is detectable. Aimed at the queries "netflix vpn block", "netflix blocks vpn" and "netflix bloquea vpn"." />
 <link rel="canonical" href="https://ricco020.github.io/netflix-vpn-block-2026/" />
 <style>
   :root { color-scheme: light dark; }
@@ -32,10 +32,11 @@
 <body>
 
 <h1>Netflix VPN block in December 2026: why it happens and how to know if your VPN is detectable</h1>
-<p class="subtitle">People searching \"netflix vpn block\" usually see the \"you seem to be using a VPN or proxy\" error. Here is the honest picture as of 2026-12-02, plus the one-click leak test that tells you whether your VPN gives away your real IP.</p>
+<p class="subtitle">People searching "netflix vpn block" usually see the "you seem to be using a VPN or proxy" error. Here is the honest picture as of 2026-12-02, plus the one-click leak test that tells you whether your VPN gives away your real IP.</p>
 
 <p><a class="cta" href="https://chromewebstore.google.com/detail/vpn-leak-guard/dlpikagegmmcphbaalmcedldgpnononn">Install VPN Leak Guard on the Chrome Web Store (free)</a>
 <a class="secondary" href="https://www.vpnsmith.com/en/tools/ip-leak-test?utm_source=gh-hub&utm_medium=hub&utm_campaign=netflix-vpn-block-2026">Full IP/WebRTC/DNS leak test on vpnsmith.com (no install)</a>
+<a class="secondary" href="https://www.anonymflow.com/en/blog/netflix-blocking-vpn">Why Netflix blocks VPNs and the 5-step fix, on anonymflow.com (EN)</a>
 <a class="secondary" href="https://www.anonymflow.com/fr/blog/netflix-bloque-vpn">Our longer Netflix VPN block analysis on anonymflow.com (FR)</a>
 <a class="secondary" href="https://www.anonymflow.com/es/blog/netflix-bloquea-vpn">Analisis del bloqueo VPN de Netflix en anonymflow.com (ES)</a></p>
 <p class="note">The extension is free and sends no data anywhere (tests run against public APIs only); its source is public on GitHub. One of the offers below is an affiliate link, disclosed where it appears: if you subscribe through it, this site earns a commission at no extra cost to you.</p>
@@ -46,6 +47,17 @@
 
 <h2>The honest answer first</h2>
 <p class="warn"><strong>Using a VPN to watch Netflix from another region breaches Netflix's terms of use</strong>, and Netflix actively detects and blocks VPN traffic. This page does not encourage that. What it does cover: Netflix also blocks VPNs because many of them leak the user's real IP, and a leaking VPN is detectable in seconds. If you use a VPN for privacy on streaming days, the leak test below is the useful part.</p>
+
+<h2>What Netflix's own help page says (read 2026-12-08)</h2>
+<p>Netflix documents this error on its Help Center page <a href="https://help.netflix.com/en/node/277">"Netflix says, 'You seem to be using a VPN or proxy.'"</a>. Read on 2026-12-08, it states the following, in substance:</p>
+<ul>
+  <li><strong>Error code E106</strong>, or the message "You seem to be using a VPN or proxy. Please turn off any of these services and try again."</li>
+  <li><strong>VPNs are not supported for live events on Netflix, nor on an ad-supported experience.</strong> If you are on a plan with ads, the error can appear with any VPN, leak or not. Your plan is shown on your Netflix account page.</li>
+  <li>Some antivirus suites ship a built-in VPN that may be switched on without you noticing.</li>
+  <li>To check whether a VPN is active on your network: open <a href="https://fast.com">fast.com</a> on a device on the same network, click "Show more info" when the test stops, and compare the country next to "Client" with your real location.</li>
+  <li>If the error persists with no VPN, Netflix suggests resetting the device network settings, restoring the router to defaults, then contacting your ISP with the country and IP address shown by fast.com.</li>
+</ul>
+<p>So before testing for leaks, rule out the two cases where no VPN will ever pass: an ad-supported plan and a live event. The longer explanation of how detection works, with a 5-step fix, is in <a href="https://www.anonymflow.com/en/blog/netflix-blocking-vpn">AnonymFlow's guide to Netflix blocking VPNs</a>.</p>
 
 <h2>Why Netflix blocks VPNs</h2>
 <table>
@@ -83,7 +95,7 @@
 
 <footer>
   <p>Extension source: <a href="https://github.com/ricco020/vpn-leak-guard">github.com/ricco020/vpn-leak-guard</a> (MIT). Page source: <a href="https://github.com/ricco020/ricco020.github.io">github.com/ricco020/ricco020.github.io</a>.</p>
-  <p>Last updated 2026-12-02.</p>
+  <p>Last updated 2026-12-08 (Netflix Help Center section added).</p>
 </footer>
 
 </body>
