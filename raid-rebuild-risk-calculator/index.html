@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RAID 5 rebuild time and risk calculator (URE and second-failure odds)</title>
+<meta name="description" content="Enter disk count, capacity, sustained speed, array load and the datasheet URE rate. It prints the rebuild window in hours and the odds of an unreadable sector or a second disk failure during it. Runs in your browser." />
+<link rel="canonical" href="https://ricco020.github.io/raid-rebuild-risk-calculator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } input, select { background:#222; color:#ddd; } }
+  h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .92rem; }
+  input, select { width: 100%; box-sizing: border-box; padding: .4rem; border: 1px solid #999; border-radius: 6px; font-size: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; margin-top: 1rem; }
+  th, td { border: 1px solid #999; padding: .35rem .5rem; text-align: left; }
+  .verdict { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #2a7; background: rgba(40,170,120,.08); }
+  .warn { border-left-color: #c60; background: rgba(200,100,0,.08); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: .9rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>RAID 5 rebuild time and risk calculator</h1>
+<p>A rebuild reads every surviving disk end to end. This tool turns that into a duration and two odds: hitting an unreadable sector, and losing a second disk before the rebuild ends. Everything is computed in your browser, nothing is sent anywhere.</p>
+
+<div class="grid">
+  <label>Disks in the array (including the failed one)<input id="n" type="number" min="3" value="4"></label>
+  <label>Capacity per disk (TB)<input id="cap" type="number" min="0.1" step="0.1" value="8"></label>
+  <label>Sustained sequential read per disk (MB/s)<input id="spd" type="number" min="10" value="180"></label>
+  <label>Share of bandwidth the rebuild gets (%)<input id="share" type="number" min="5" max="100" value="50"></label>
+  <label>Datasheet URE rate (errors per bits read)
+    <select id="ure"><option value="1e-14">1 in 10^14 (typical desktop)</option><option value="1e-15" selected>1 in 10^15 (typical NAS)</option><option value="1e-16">1 in 10^16 (enterprise)</option></select></label>
+  <label>Annual failure rate per disk (%)<input id="afr" type="number" min="0.1" step="0.1" value="2"></label>
+</div>
+<label style="margin-top:1rem">Level
+  <select id="lvl"><option value="5">RAID 5 (one disk of redundancy)</option><option value="6">RAID 6 (two disks of redundancy)</option></select></label>
+<p><button id="go" style="padding:.6rem 1.2rem;font-size:1rem;border-radius:6px;border:1px solid #555;cursor:pointer">Calculate</button></p>
+
+<div id="out" aria-live="polite"></div>
+
+<h2>How it is computed</h2>
+<table>
+<tr><th>Quantity</th><th>Formula</th></tr>
+<tr><td>Rebuild window</td><td>capacity / (sustained speed x bandwidth share). The failed disk's capacity must be rewritten while the others are read in parallel, so one disk's capacity sets the time.</td></tr>
+<tr><td>Bits read</td><td>(disks - 1) x capacity x 8 x 10^12</td></tr>
+<tr><td>Odds of at least one URE</td><td>1 - (1 - rate)^(bits read). RAID 5: a URE can abort the rebuild. RAID 6: it is corrected from the second parity, so the risk shown is for a URE <em>and</em> a second failure together, which is much smaller and printed as an upper bound.</td></tr>
+<tr><td>Odds of a second disk failing</td><td>1 - exp(-AFR x surviving disks x window hours / 8766), constant failure rate assumed.</td></tr>
+</table>
+
+<h2>What the numbers do not say</h2>
+<p>The URE rate is a worst-case datasheet bound, real disks usually do better, and failures of disks of the same age and batch are correlated, which this model ignores and which makes the second-failure figure optimistic. Treat the output as an order of magnitude. None of this makes RAID a backup: a deleted file or a ransomware run is replicated by the array.</p>
+<p>The recovery order once a rebuild has failed (image every member first, assemble read-only, rebuild last) and the reasoning behind the rebuild window are written up in <a href="https://www.save-my-disk.com/en/blog/raid-5-rebuild-time">RAID 5 rebuild time: the number is a risk window, not a wait</a>.</p>
+
+<footer>Small single-file tool, source in this repository. Related: <a href="https://ricco020.github.io/raid1-mirror-picker/">RAID 1 mirror picker</a>.</footer>
+
+<script>
+function fmt(p){ return p < 0.0001 ? "under 0.01 %" : (p*100).toFixed(p<0.1?2:1) + " %"; }
+function calc(){
+  var n=+document.getElementById('n').value, cap=+document.getElementById('cap').value,
+      spd=+document.getElementById('spd').value, share=+document.getElementById('share').value/100,
+      ure=+document.getElementById('ure').value, afr=+document.getElementById('afr').value/100,
+      lvl=document.getElementById('lvl').value;
+  var out=document.getElementById('out');
+  if(!(n>=3&&cap>0&&spd>0&&share>0&&afr>0)){ out.textContent='Check the inputs.'; return; }
+  var hours=(cap*1e6)/(spd*share)/3600;
+  var bits=(n-1)*cap*8e12;
+  var pUre=1-Math.exp(bits*Math.log(1-ure));
+  var pFail=1-Math.exp(-afr*(n-1)*hours/8766);
+  var risk5=1-(1-pUre)*(1-pFail);
+  var html='<table><tr><th>Result</th><th>Value</th></tr>'+
+    '<tr><td>Rebuild window</td><td>'+hours.toFixed(1)+' h ('+(hours/24).toFixed(1)+' days)</td></tr>'+
+    '<tr><td>Data read from survivors</td><td>'+((n-1)*cap).toFixed(1)+' TB</td></tr>'+
+    '<tr><td>At least one unreadable sector</td><td>'+fmt(pUre)+'</td></tr>'+
+    '<tr><td>A second disk fails in the window</td><td>'+fmt(pFail)+'</td></tr>';
+  if(lvl==='5'){
+    html+='<tr><td>Rebuild fails or array lost (either)</td><td>'+fmt(risk5)+'</td></tr></table>';
+    html+='<div class="verdict '+(risk5>0.05?'warn':'')+'">'+(risk5>0.05?'This window is long enough that a failed rebuild is a realistic outcome. Verify a backup that is not on this array before you start.':'The odds are low on paper, but the window is still unprotected. Have a verified backup before you start.')+'</div>';
+  } else {
+    var r6=pUre*pFail;
+    html+='<tr><td>URE and second failure together (upper bound)</td><td>'+fmt(r6)+'</td></tr></table>';
+    html+='<div class="verdict">RAID 6 absorbs one extra problem during the rebuild. It shortens nothing and it is still not a backup.</div>';
+  }
+  out.innerHTML=html;
+}
+document.getElementById('go').addEventListener('click',calc);
+calc();
+</script>
+</body>
+</html>
