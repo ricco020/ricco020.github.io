@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lifetime vs subscription cloud storage: a break-even calculator</title><meta name="description" content="Enter the prices you see today and find the year a lifetime cloud plan (such as pCloud) beats a monthly subscription (such as Google Drive). Runs in your browser."><link rel="canonical" href="https://ricco020.github.io/cloud-storage-cost-calculator/"><style>body{font:16px/1.5 Georgia,serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}label{display:block;padding:.5rem 0}input{font:inherit;width:7rem;padding:.2rem}#r{font-weight:bold;margin:1rem 0;padding:.8rem;background:#eef2f7}</style></head><body>
+<h1>Lifetime or subscription: when does it pay off?</h1>
+<p>Prices change often, so type the ones you see on each provider's page today. Nothing leaves your browser.</p>
+<label>Lifetime plan, one-time price (EUR/USD) <input id="a" type="number" min="0" value="0"></label>
+<label>Subscription, price per year at the same capacity <input id="b" type="number" min="0" value="0"></label>
+<label>Years you expect to keep your files there <input id="c" type="number" min="1" value="10"></label>
+<div id="r">Enter both prices.</div>
+<p>Cost is only half of the decision. Where the provider holds the encryption keys matters for sensitive files: see <a href="https://www.priviy.com/en/pcloud-review">our pCloud review</a> (lifetime plans and the Crypto add-on) and <a href="https://www.priviy.com/en/blog/is-google-drive-secure-2026">is Google Drive secure</a> for the subscription side.</p>
+<script>
+function f(){var a=+document.getElementById('a').value,b=+document.getElementById('b').value,c=+document.getElementById('c').value,r=document.getElementById('r');
+if(!(a>0&&b>0)){r.textContent='Enter both prices.';return}
+var be=a/b;r.textContent='Break-even after '+be.toFixed(1)+' years. Over '+c+' years: lifetime '+a.toFixed(0)+' vs subscription '+(b*c).toFixed(0)+' ('+(c>be?'lifetime saves '+(b*c-a).toFixed(0):'subscription is cheaper by '+(a-b*c).toFixed(0))+'). Lifetime only helps if the provider stays in business that long.'}
+['a','b','c'].forEach(function(i){document.getElementById(i).oninput=f});
+</script></body></html>
